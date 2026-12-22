@@ -56,7 +56,7 @@ const glowStep = dt => {
   const k = pickT / .4; shine.visible = k < 1; if (shine.visible) { shine.position.copy(pickP); shine.scale.setScalar(7 + k * 12); shine.material.opacity = (1 - k) * .9; } roll = Math.max(0, roll - dt / .65);
 };
 const again = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
-const pop = (text, kind) => { const e = $('pop'); e.textContent = text; e.className = kind; again(e, 'on'); again($(kind === 'orb' ? 'orbs' : 'st').parentNode, 'got'); };
+const pop = (text, kind) => { const e = $('pop'); placePop(); e.textContent = text; e.className = kind; again(e, 'on'); again($(kind === 'orb' ? 'orbs' : 'st').parentNode, 'got'); };
 /* 滝壺に落ちた瞬間:水柱、横へ広がる水の冠、水面の波紋。そのあと画面ごと水中へ沈む(#dive) */
 const waves = [0, 1, 2, 3].map(() => { const m = new T.Mesh(new T.RingGeometry(.8, 1, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, depthTest: false, fog: false, side: T.DoubleSide })); m.visible = false; m.renderOrder = 3; scene.add(m); return m; });
 let splT = 9, splX = 0, splN = 0; const splZ = fallZ(0) + 5, splash = x => { splT = 0; splN = 0; splX = x; };
@@ -85,7 +85,9 @@ addEventListener('contextmenu', e => e.preventDefault());
 /* 進行 */
 const STAGES = [0, 24, 46, 78]; // 滝壺・十二滝・柱状節理・落ち口が始まる高さ(m)
 let mode = 'title', G = null, mt = 0, stage = -1, sayT = 0, t = 0, shake = 0, bestY = store.get('height', 0), fallSpin = 0, hintT = 0, seed = 0;
-const say = (a, b, d = 2.6) => { const e = $('say'); e.textContent = ''; const h = document.createElement('b'); h.textContent = a; e.append(h, b || ''); e.classList.add('on'); sayT = d; };
+const say = (a, b, d = 2.6) => { const e = $('say'); e.textContent = ''; const h = document.createElement('b'); h.textContent = a; e.append(h, b || ''); e.classList.add('on'); sayT = d; placePop(); };
+/* 取ったときの文字は、説明の文字が出ていればその下に置く */
+const placePop = () => { const s = $('say'); $('pop').style.top = Math.max(innerHeight * .4, s.classList.contains('on') ? s.getBoundingClientRect().bottom + 6 : 0) + 'px'; };
 const showBest = () => { const b = store.get('time', null); $('bestT').textContent = b !== null ? `${tr('best')} ${fmt(b, 1)}` : bestY ? `${tr('high')} ${Math.floor(metres(bestY))}m` : ''; };
 const pick = s => { season = s; store.set('season', s); world.setSeason(s); gl.shadowMap.needsUpdate = true; reflect(); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(b.dataset.s));

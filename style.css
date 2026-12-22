@@ -92,3 +92,11 @@ body.wait #start, body.wait #howGo { opacity: .6; }
 @keyframes dive { from { transform: translateY(100%); } to { transform: translateY(-14%); } } @keyframes bubbles { to { transform: translateY(-420px); } }
 @media (prefers-reduced-motion: reduce) { [data-dive] #dive { animation-duration: .01s; } [data-dive] #dive::before { animation: none; } }
 [data-dive] .top, [data-dive] .alt { visibility: hidden; } [data-dive] #say { width: 92vw; } [data-dive] #say b { font-size: clamp(34px, 7vh, 64px); }
+/* 小さい画面・横画面でも、文字どうしが重ならないようにする */
+#alt { white-space: nowrap; } #say { text-wrap: balance; } :lang(ja) #say { word-break: auto-phrase; } #pause h2 { margin-bottom: 14px; }
+@media (max-width: 600px) { #say { top: max(24%, 158px); } }
+@media (max-height: 480px) { .top { top: max(12px, env(safe-area-inset-top)); width: min(300px, 50vw); } #say { top: 104px; font-size: 14px; line-height: 1.4; } #say b { font-size: 25px; line-height: 1.25; } #pop.food { font-size: 24px; } #pop.orb { font-size: 48px; } }
+/* 高さの札はどの高度にも来るので、説明の文字は札の左側に収める */
+body:not([data-dive]) #say { width: min(560px, 100vw - 250px); }
+@media (max-width: 600px) { #alt { font-size: 18px; }  body:not([data-dive]) #say b { font-size: clamp(24px, min(5.5vh, 8.8vw), 46px); } .sink #alt { padding: 4px 6px; } body:not([data-dive]) #say { left: calc(50% - 50px); width: calc(100vw - 128px); } #pop { left: calc(50% - 50px); } }
+@media (max-height: 480px) { .card > div { padding-top: 10px; padding-bottom: 8px; } .card h2 { font-size: 27px; } .card .big { font-size: 42px; line-height: 1.15; } .card p { margin: 4px 0 8px; } .card button { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } }
