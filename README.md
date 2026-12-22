@@ -26,6 +26,8 @@
 - `js/i18n.js` 20言語の文言
 - `tools/balance.js` 難易度の目安を測るボット(`node tools/balance.js 300`)
 
+シェアには紹介記事の URL(https://techgym.jp/column/claude-code-game-nikko/)が付きます(Web・アプリ共通、`js/game.js` の `SHARE_URL`)。
+
 自己ベストは遊んだ端末のブラウザに保存されます。中禅寺湖と男体山の位置は、見栄えのため実際より近づけています。
 
 ## Android 版

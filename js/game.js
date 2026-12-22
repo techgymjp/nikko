@@ -7,7 +7,7 @@ const metres = y => clamp(y / 3, 0, 97);
 const BANNER = ['title', 'how', 'pause', 'result']; // バナー広告を出す画面(プレイ中は出さない)
 const screen = s => { document.body.dataset.screen = s; Ads.setBanner(BANNER.includes(s)); };
 const plugin = n => Ads.native && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null;
-const SITE = 'https://techgymjp.github.io/nikko/', MAX_REVIVE = 3;
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nikko/', MAX_REVIVE = 3;
 let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
 if (gl) {
 gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -66,12 +66,11 @@ const begin = () => {
 };
 /* シェア:端末の共有メニュー、なければ文面をコピー */
 let shareText = ''; const TAGS = ' #KegonFalls #華厳の滝 #日光';
-const shareUrl = () => !Ads.native && location.protocol.startsWith('http') ? location.origin + location.pathname : SITE;
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* 下で表示 */ } a.remove(); return ok; } };
 $('share').onclick = async () => {
-  const S = plugin('Share'); if (S) { try { await S.share({ title: tr('title'), text: shareText, url: shareUrl(), dialogTitle: tr('share') }); } catch (e) { /* 取り消し */ } return; }
-  if (navigator.share) { try { await navigator.share({ title: tr('title'), text: shareText, url: shareUrl() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  $('share').textContent = await copy(shareText + '\n' + shareUrl()) ? tr('copied') : tr('noShare');
+  const S = plugin('Share'); if (S) { try { await S.share({ title: tr('title'), text: shareText, url: SHARE_URL, dialogTitle: tr('share') }); } catch (e) { /* 取り消し */ } return; }
+  if (navigator.share) { try { await navigator.share({ title: tr('title'), text: shareText, url: SHARE_URL }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  $('share').textContent = await copy(shareText + '\n' + SHARE_URL) ? tr('copied') : tr('noShare');
 };
 const home = () => { mode = 'title'; G = null; dropProps(); dragon.visible = false; KG.audio.start(); KG.audio.music(false); KG.audio.height(.1); delete document.body.dataset.win; world.U.uSurge.value.w = 0; showBest(); screen('title'); };
 const pause = () => { if (mode !== 'play' && mode !== 'intro') return; release(); screen('pause'); KG.audio.pause(true); }, resume = () => { screen('play'); KG.audio.pause(false); last = performance.now(); };
