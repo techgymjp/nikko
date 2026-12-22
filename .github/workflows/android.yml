@@ -117,6 +117,24 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon
 
+      # 署名漏れ・デバッグ鍵・テスト広告のまま、の .aab を Google Play に出さないための検査
+      - name: Check release AAB (signature, package, production ads)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          set -euo pipefail
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" > verify.txt
+          grep -q 'jar verified' verify.txt
+          keytool -printcert -jarfile "$AAB" > cert.txt
+          grep -q 'SHA256:' cert.txt
+          if grep -q 'Android Debug' cert.txt; then echo 'デバッグ鍵で署名されています'; exit 1; fi
+          rm -rf aab && mkdir aab && unzip -q "$AAB" -d aab
+          grep -q "AD_MODE = 'production'" aab/base/assets/public/js/ads-config.js
+          grep -q "(build ${VERSION_CODE})" aab/base/assets/public/js/build-info.js
+          grep -qa 'jp.techgym.nikko' aab/base/manifest/AndroidManifest.xml
+          grep -qa 'ca-app-pub-6411535997477460~3642718065' aab/base/resources.pb
+          if grep -q 'KG.manual' aab/base/assets/public/js/game.js; then echo 'テスト用の入口が残っています'; exit 1; fi
+
       - name: Upload release AAB
         if: env.HAS_KEYSTORE == 'true'
         uses: actions/upload-artifact@v4
