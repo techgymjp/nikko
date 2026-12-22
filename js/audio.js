@@ -21,6 +21,8 @@ const DEF = { taikoL: [.6, () => taiko(0, 1, 88)], taikoH: [.6, () => taiko(0, 1
   food: [1.9, () => { taiko(0, .5, 130); osc('sine', 220, 900, 0, .22, .22); [2, 3, 5, 7].forEach((n, i) => koto(SC[n], .03 + i * .055, .2)); bell(SC[7] * 2, .27, .12); hiss(.02, .22, .45, 900, .8, 5200); }],
   /* 落下:力が抜けて、低く落ちていく */
   doom: [2, () => { osc('sawtooth', 420, 60, 0, .13, 1.5); osc('sine', 300, 42, 0, .35, 1.6); hiss(0, .5, 1.7, 1800, .6, 160); }],
+  /* 滝壺:「ザッ」と水を割り、「ぶん」と沈み、しぶきが降って、泡がのぼる */
+  splash: [3.2, () => { hiss(0, 1.5, .3, 3200, .5, 1100); hiss(.02, 1.3, .5, 900, .6, 300); osc('sine', 190, 38, .07, .95, .75, .4); osc('triangle', 95, 30, .09, .5, .6, .4); hiss(.12, 1, .9, 420, .6, 130); hiss(.55, .5, 1.1, 2600, .5, 900); for (let i = 0; i < 14; i++) { const t = .6 + i * .11 + Math.random() * .07, f = 170 + Math.random() * 260; osc('sine', f, f * 2.1, t, .2 * (1 - i / 17), .1); } }],
   win: [4, () => { [0, 2, 3, 5, 7].forEach((n, i) => koto(SC[n], i * .12, .16)); for (let i = 0; i < 9; i++) taiko(.7 + i * .11 * (1 - i * .04), .3 + i * .05); taiko(1.9, 1, 70); [0, 3, 5, 7].forEach(n => koto(SC[n], 1.9, .15)); }],
   lose: [2.6, () => [5, 4, 3, 1, 0].forEach((n, i) => koto(SC[n] / 2, i * .24, .17))] };
 SC.forEach((f, i) => { DEF['k' + i] = [1.4, () => koto(f, 0, .5)]; });
@@ -52,6 +54,6 @@ KG.audio = {
   /* h=高さ、d=落ちている度合い。落ちると滝の音がこもって低くなる */
   height(h, d = 0) { intensity = h; if (A) { roar.gain.setTargetAtTime(lerpT(lerpT(.3, .13, h), .42, d), A.currentTime, .15); roarF.frequency.setTargetAtTime(lerpT(lerpT(520, 1500, h), 210, d), A.currentTime, .15); } },
   mute(m) { muted = m; if (A) out.gain.setTargetAtTime(m ? 0 : .8, A.currentTime, .03); },
-  orb: n => play('orb' + Math.min(10, Math.max(1, n)), 1), food: () => play('food', 1), hit: () => play('hit'), surge: () => play('surge'), doom: () => play('doom'), win: () => play('win'), lose: () => play('lose'),
+  orb: n => play('orb' + Math.min(10, Math.max(1, n)), 1), food: () => play('food', 1), hit: () => play('hit'), surge: () => play('surge'), doom: () => play('doom'), win: () => play('win'), splash: () => { play('splash', 1.15); if (A) play('lose', 1, A.currentTime + 1.2); },
 };
 }
