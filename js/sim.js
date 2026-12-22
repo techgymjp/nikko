@@ -16,7 +16,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + 
 const half = y => lerp(13.5, 10.5, clamp(y / H, 0, 1)) - 1.6;
 
 function create(rnd, tune) {
-  const K = Object.assign({}, TUNE, tune), G = { t: 0, x: 0, y: K.start, vx: 0, vy: 0, st: 100, hold: 0, tired: false, stun: 0, inv: 0, lift: 1, hits: 0, orbs: 0, best: K.start, state: 'play', cur: [], items: [], foes: [], surge: null, ev: [], id: 0 };
+  const K = Object.assign({}, TUNE, tune), G = { t: 0, x: 0, y: K.start, vx: 0, vy: 0, st: 100, hold: 0, tired: false, stun: 0, inv: 0, lift: 1, hits: 0, orbs: 0, revives: 0, safe: K.start, best: K.start, state: 'play', cur: [], items: [], foes: [], surge: null, ev: [], id: 0 };
   /* 気流:高さごとに区切れ、横にゆらぐ。次の気流は前の終わりに少し重なって始まる */
   let y = -20, x = 0, i = 0;
   while (y < H) {
@@ -46,6 +46,7 @@ function create(rnd, tune) {
     const up = inp.u && !G.tired && !G.stun; let swim = 0; G.up = up;
     if (up) { G.hold += dt; const a = Math.min(1, G.hold / K.accel); swim = K.swim + K.swimMax * a; G.st -= (K.drain + K.drainMax * a) * dt; if (G.st <= 0) { G.st = 0; G.tired = true; G.ev.push('tired'); } }
     else { G.hold = 0; if (inC && !inp.u) { G.st = Math.min(100, G.st + K.regen * dt); if (G.tired && G.st >= K.recover) { G.tired = false; G.ev.push('ready'); } } }
+    if (inC && !G.tired) G.safe = Math.max(G.safe, G.y);
     const out = inS ? -17 : G.tired ? K.fall : up ? -1.2 + swim * .1 : K.sink;
     const tv = lerp(out, swim, G.lift); // 気流の中なら、泳がなくても速度はちょうどゼロ
     G.vy += (tv - G.vy) * Math.min(1, dt * (inC ? 5 : G.tired ? 1.1 : 2.6)); G.y += G.vy * dt; G.best = Math.max(G.best, G.y);
@@ -58,6 +59,8 @@ function create(rnd, tune) {
     if (G.surge) { G.surge.lo -= 30 * dt; G.surge.hi -= 30 * dt; if (G.surge.hi < G.y - 40 || G.surge.hi < 0) { G.surge = null; nextSurge = G.t + 11 + rnd() * 7; } }
     if (G.y >= H - 2) G.state = 'win'; else if (G.y <= 2) { G.y = 2; G.state = 'lose'; }
   };
+  /* 復活:いちばん高く登れた気流の中から再開する。コースも時計もそのまま続く */
+  G.revive = () => { G.revives++; G.y = Math.min(G.safe, H - 10); const c = G.cur.filter(c => G.y >= c.y0 && G.y < c.y1).pop(); G.x = cx(c, G.y); Object.assign(G, { vx: 0, vy: 0, st: 100, hold: 0, tired: false, stun: 0, inv: 2.5, lift: 1, foes: [], surge: null, state: 'play' }); nextFoe = G.t + 3; nextSurge = Math.max(nextSurge, G.t + 9); };
   return G;
 }
 root.KGSim = { create, H, TUNE };

@@ -4,7 +4,10 @@ const T = THREE, { H, fallZ, clamp, lerp, smooth } = KG, $ = id => document.getE
 const store = { get(k, d) { try { const v = localStorage.getItem('kegon.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kegon.' + k, JSON.stringify(v)); } catch (e) { /* 保存できなくても続行 */ } } };
 const { t: tr, LANGS, time: fmt } = KGI18n;
 const metres = y => clamp(y / 3, 0, 97);
-const screen = s => { document.body.dataset.screen = s; };
+const BANNER = ['title', 'how', 'pause', 'result']; // バナー広告を出す画面(プレイ中は出さない)
+const screen = s => { document.body.dataset.screen = s; Ads.setBanner(BANNER.includes(s)); };
+const plugin = n => Ads.native && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null;
+const SITE = 'https://techgymjp.github.io/nikko/', MAX_REVIVE = 3;
 let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
 if (gl) {
 gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -43,9 +46,9 @@ const set = (k, id, on) => { on ? held[k].add(id) : held[k].delete(id); inp[k] =
 const release = () => { for (const k in held) { held[k].clear(); set(k, 0, false); } };
 for (const [id, k] of [['bL', 'l'], ['bR', 'r'], ['bU', 'u']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* 任意 */ } set(k, e.pointerId, true); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, e => set(k, e.pointerId, false)); }
 const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', Space: 'u' };
-addEventListener('keydown', e => { const s = document.body.dataset.screen; if (s === 'play' && KEY[e.code]) { e.preventDefault(); set(KEY[e.code], e.code, true); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (s === 'how') home(); if (s === 'play') pause(); else if (s === 'pause') resume(); } });
+addEventListener('keydown', e => { const s = document.body.dataset.screen; if (s === 'play' && KEY[e.code]) { e.preventDefault(); set(KEY[e.code], e.code, true); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (s === 'how') goHome(); if (s === 'play') pause(); else if (s === 'pause') goResume(); } });
 /* キーボードの説明は、マウスのある端末(パソコン)だけに出す */
-if (!matchMedia('(hover: hover) and (pointer: fine)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) document.body.classList.add('touch');
+if (Ads.native || !matchMedia('(hover: hover) and (pointer: fine)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) document.body.classList.add('touch');
 addEventListener('keyup', e => { if (KEY[e.code]) set(KEY[e.code], e.code, false); });
 addEventListener('contextmenu', e => e.preventDefault());
 
@@ -57,20 +60,44 @@ const showBest = () => { const b = store.get('time', null); $('bestT').textConte
 const pick = s => { season = s; store.set('season', s); world.setSeason(s); gl.shadowMap.needsUpdate = true; reflect(); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(b.dataset.s));
 const begin = () => {
-  KG.audio.start(); KG.audio.music(true); dropProps(); release(); seed = (Math.random() * 1e9) | 0; G = KG.game = KGSim.create(KG.rng(seed)); mode = 'intro'; mt = 0; stage = -1; fallSpin = 0; hintT = 0; delete document.body.dataset.end; dragon.visible = false; koi.visible = true; koi.scale.setScalar(1); KG.cheer = .12; delete document.body.dataset.win; $('altB').style.bottom = bestY / H * 100 + '%'; screen('play'); document.activeElement && document.activeElement.blur(); from.copy(cam.position); fromL.copy(look); hud();
+  KG.audio.start(); KG.audio.music(true); dropProps(); release(); seed = (Math.random() * 1e9) | 0; G = KGSim.create(KG.rng(seed));
+  KG.game = G; // @web-only
+  mode = 'intro'; mt = 0; stage = -1; fallSpin = 0; hintT = 0; delete document.body.dataset.end; dragon.visible = false; koi.visible = true; koi.scale.setScalar(1); KG.cheer = .12; delete document.body.dataset.win; $('altB').style.bottom = bestY / H * 100 + '%'; screen('play'); document.activeElement && document.activeElement.blur(); from.copy(cam.position); fromL.copy(look); hud();
 };
 /* シェア:端末の共有メニュー、なければ文面をコピー */
 let shareText = ''; const TAGS = ' #KegonFalls #華厳の滝 #日光';
-const shareUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://techgymjp.github.io/nikko/';
+const shareUrl = () => !Ads.native && location.protocol.startsWith('http') ? location.origin + location.pathname : SITE;
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* 下で表示 */ } a.remove(); return ok; } };
 $('share').onclick = async () => {
+  const S = plugin('Share'); if (S) { try { await S.share({ title: tr('title'), text: shareText, url: shareUrl(), dialogTitle: tr('share') }); } catch (e) { /* 取り消し */ } return; }
   if (navigator.share) { try { await navigator.share({ title: tr('title'), text: shareText, url: shareUrl() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   $('share').textContent = await copy(shareText + '\n' + shareUrl()) ? tr('copied') : tr('noShare');
 };
 const home = () => { mode = 'title'; G = null; dropProps(); dragon.visible = false; KG.audio.start(); KG.audio.music(false); KG.audio.height(.1); delete document.body.dataset.win; world.U.uSurge.value.w = 0; showBest(); screen('title'); };
 const pause = () => { if (mode !== 'play' && mode !== 'intro') return; release(); screen('pause'); KG.audio.pause(true); }, resume = () => { screen('play'); KG.audio.pause(false); last = performance.now(); };
-$('start').onclick = begin; $('howGo').onclick = begin; $('howB').onclick = () => { screen('how'); $('how').scrollTop = 0; }; $('again').onclick = begin; $('pauseB').onclick = pause; $('resume').onclick = resume; document.querySelectorAll('.home').forEach(b => b.onclick = home);
-addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+$('howB').onclick = () => { screen('how'); $('how').scrollTop = 0; }; 
+/* 開始・再開・もう一度・トップへ戻る の前に全画面広告(アプリのみ。Web 版はすぐ進む) */
+let busy = false;
+const viaAd = fn => () => { if (!Ads.available) return fn(); if (busy) return; busy = true; KG.audio.start(); Ads.showInterstitial().catch(() => {}).then(() => { busy = false; fn(); }); };
+const goBegin = viaAd(begin), goHome = viaAd(home), goResume = viaAd(resume);
+for (const id of ['start', 'howGo', 'again']) $(id).onclick = goBegin;
+$('pauseB').onclick = pause; $('resume').onclick = goResume; document.querySelectorAll('.home').forEach(b => b.onclick = goHome);
+
+/* 落ちたときの復活(リワード広告を最後まで見たときだけ。1 回の挑戦で 3 回まで) */
+let offer = 0;
+const askRevive = () => { offer = 9; $('rvMsg').textContent = tr('rvB'); $('rvGo').disabled = false; screen('revive'); };
+const giveUp = () => { offer = 0; screen('result'); $('again').focus(); };
+$('rvNo').onclick = () => { if (!busy) giveUp(); };
+$('rvGo').onclick = async () => {
+  if (busy || document.body.dataset.screen !== 'revive') return; busy = true; $('rvGo').disabled = true;
+  const res = await Ads.showRewarded().catch(() => 'unavailable'); busy = false;
+  if (res !== 'rewarded') { if (res === 'unavailable') { $('rvMsg').textContent = tr('rvFail'); offer = 1.8; } else giveUp(); return; }
+  offer = 0; G.revive(); mode = 'play'; mt = 0; acc = 0; fallSpin = 0; koi.visible = true; dropProps(); release(); delete document.body.dataset.end; KG.audio.start(); KG.audio.music(true); screen('play'); say(tr('rvC', { n: G.revives }), '', 1.8);
+};
+
+/* Android の戻るボタン:プレイ中は休憩、トップと結果ではアプリを終える */
+if (plugin('App')) plugin('App').addListener('backButton', () => { if (busy || Ads.showing) return; const s = document.body.dataset.screen; if (s === 'play') { if (mode === 'play' || mode === 'intro') pause(); } else if (s === 'pause') goResume(); else if (s === 'how') goHome(); else if (s === 'revive') giveUp(); else plugin('App').exitApp(); });
+addEventListener('blur', pause); document.addEventListener('visibilitychange', () => { KG.audio.away(document.hidden); if (document.hidden) pause(); });
 let muted = store.get('mute', false); const mute = m => { muted = m; store.set('mute', m); KG.audio.mute(m); $('mute').textContent = tr(m ? 'off' : 'on'); }; $('mute').onclick = () => mute(!muted); mute(muted);
 
 /* 言語の切り替え。長い語はボタンに収まるまで字を縮める */
@@ -80,6 +107,7 @@ function setLang(l) {
   document.querySelectorAll('.menu, .sheet, .card > div, #say, .st label').forEach(e => { e.dir = rtl ? 'rtl' : 'ltr'; });
   const h = $('h1'), parts = l === 'ja' ? ['鯉の', '華厳の滝登り'] : [tr('title')]; h.className = l === 'ja' || l === 'zh-Hant' ? 'v' : ''; h.dir = rtl ? 'rtl' : 'ltr'; h.replaceChildren(...parts.map(x => { const s = document.createElement('span'); s.textContent = x; return s; }));
   $('intro').replaceChildren(...tr('intro').split('*').map((x, i) => { if (!(i % 2)) return x; const b = document.createElement('b'); b.textContent = x; return b; }));
+  $('privacy').href = l === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
   mute(muted); showBest(); fit();
 }
 function fit() { for (const id of ['bL', 'bR', 'bU']) { const b = $(id), w = b.clientWidth || (id === 'bU' ? Math.min(132, Math.max(100, innerWidth * .28)) : Math.min(104, Math.max(76, innerWidth * .21))), g = cvs.getContext('2d'); let s = 24; for (; s > 11; s--) { g.font = `700 ${s}px ${getComputedStyle(b).fontFamily}`; if (g.measureText(b.textContent).width < w - 20) break; } b.style.fontSize = s + 'px'; } }
@@ -90,14 +118,15 @@ function finish(win) {
   const h = Math.floor(metres(G.best)), up = G.best > bestY; if (win) G.best = H; if (up) { bestY = G.best; store.set('height', bestY); }
   release(); KG.audio.music(false); mt = 0; document.body.dataset.end = 1; $('say').classList.remove('on');
   $('share').textContent = tr('share');
+  const rv = G.revives ? tr('rvC', { n: G.revives }) : '', rvS = rv && ` (${rv})`;
   if (win) {
-    const old = store.get('time', null), rec = old === null || G.t < old; if (rec) store.set('time', G.t);
+    const old = store.get('time', null), rec = !G.revives && (old === null || G.t < old); if (rec) store.set('time', G.t);
     mode = 'win'; G.y = H; hud(); KG.cheer = 2; dragon.setKind(G.orbs >= 10 ? 'gold' : G.orbs >= 5 ? 'red' : 'blue'); KG.audio.win(); $('flash').style.opacity = calm ? .4 : 1;
     $('rT').textContent = tr(G.orbs >= 10 ? 'gold' : G.orbs >= 5 ? 'red' : 'blue');
-    $('rB').textContent = fmt(G.t, 1); shareText = `【${tr('title')}】 ` + tr('shWin', { t: fmt(G.t, 1), o: G.orbs }) + TAGS; $('rS').textContent = (rec ? tr('rec') : `${tr('best')} ${fmt(old, 1)}`) + ` / ${tr('orbs')} ${G.orbs}/10`;
+    $('rB').textContent = fmt(G.t, 1); shareText = `【${tr('title')}】 ` + tr('shWin', { t: fmt(G.t, 1), o: G.orbs }) + rvS + TAGS; $('rS').textContent = [rec ? tr('rec') : old !== null ? `${tr('best')} ${fmt(old, 1)}` : '', `${tr('orbs')} ${G.orbs}/10`, rv].filter(Boolean).join(' / ');
   } else {
     mode = 'lose'; KG.audio.lose(); puff(110, G.x, 2, fallZ(0) + 3, 0, 20, 4, 13, 1.9);
-    $('rT').textContent = tr('fell'); $('rB').textContent = h + 'm'; shareText = `【${tr('title')}】 ` + tr('shLose', { n: h }) + TAGS; $('rS').textContent = tr('remain', { n: 97 - h }) + ` / ${tr('high')} ${Math.floor(metres(bestY))}m`;
+    $('rT').textContent = tr('fell'); $('rB').textContent = h + 'm'; shareText = `【${tr('title')}】 ` + tr('shLose', { n: h }) + rvS + TAGS; $('rS').textContent = tr('remain', { n: 97 - h }) + ` / ${tr('high')} ${Math.floor(metres(bestY))}m` + (rv && ' / ' + rv);
   }
 }
 function hud() {
@@ -146,7 +175,8 @@ function frame(dt) {
     world.U.uKoi.value.set(p.x, p.y, inC ? .75 : 1); KG.birdY = G.y + 12; KG.audio.height(G.y / H); sync(dt); hud();
     camPlay(G.x, G.y); blend = 1 - Math.exp(-dt * 7); f += G.up ? Math.min(1, G.hold / 2) * 7 : 0;
     if (G.state !== 'play') finish(G.state === 'win');
-  } else if (mode === 'lose') { koi.position.y = -3 * Math.min(1, mt * 2); koi.visible = mt < .5; world.U.uKoi.value.z = 0; pos.set(G.x * .4, 9, 62); aim.set(0, 26, 0); blend = 1 - Math.exp(-dt * 2.2); if (mt > 1.5 && document.body.dataset.screen === 'play') { screen('result'); $('again').focus(); } }
+  } else if (mode === 'lose') { koi.position.y = -3 * Math.min(1, mt * 2); koi.visible = mt < .5; world.U.uKoi.value.z = 0; pos.set(G.x * .4, 9, 62); aim.set(0, 26, 0); blend = 1 - Math.exp(-dt * 2.2); if (mt > (Ads.rewardable ? 2 : 1.5) && document.body.dataset.screen === 'play') { if (Ads.rewardable && G.revives < MAX_REVIVE && G.safe > 30) askRevive(); else giveUp(); }
+    if (offer > 0 && !busy) { offer -= dt; $('rvBar').style.width = Math.max(0, offer / 9 * 100) + '%'; if (offer <= 0) giveUp(); } }
   else if (mode === 'win') {
     if (props.size) dropProps(); world.U.uKoi.value.z = 0; world.U.uSurge.value.w = 0; const a = mt - .9;
     if (a < 0) { const k = mt / .9; koi.position.set(G.x * (1 - k), lerp(H, H + 38, 1 - (1 - k) * (1 - k)), lerp(4, -16, k)); koi.rotation.set(-.3, k * 9, 0); koi.scale.setScalar(1 + k); koi.swim(dt, { effort: 1, turn: 0 }); puff(5, koi.position.x, koi.position.y - 3, koi.position.z, 0, -4, 3, 8, 1.4); } else { if (!dragon.visible) { dragon.visible = true; koi.visible = false; fl.style.opacity = calm ? .3 : .95; } dragon.fly(a); }
@@ -154,10 +184,17 @@ function frame(dt) {
   }
   cam.position.lerp(pos, blend); look.lerp(aim, blend); fov += (f - fov) * Math.min(1, dt * 4); if (mode === 'intro') fov = f; if (cam.fov !== fov) { cam.fov = fov; } cam.updateProjectionMatrix();
   shake = Math.max(0, shake - dt * 2.6); cam.lookAt(look.x + Math.sin(t * 61) * shake * .7, look.y + Math.sin(t * 53) * shake * .7, look.z);
-  sprayStep(dt); world.update(t, cam); if (!KG.skip) gl.render(scene, cam);
+  sprayStep(dt); world.update(t, cam); 
+  if (KG.skip) return; // @web-only
+  gl.render(scene, cam);
 }
 let last = performance.now(), acc = 0, slow = 0;
-const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.body.dataset.screen === 'pause') return; if (KG.manual) return; slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > 50 && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
-KG.gl = gl; KG.frame = frame; setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); requestAnimationFrame(loop);
+const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.body.dataset.screen === 'pause') return; 
+  if (KG.manual) return; // @web-only
+  slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > 50 && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
+KG.gl = gl; KG.frame = frame; // @web-only
+ setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); screen('title');
+$('ver').textContent = window.APP_VERSION || ''; $('adSet').onclick = () => Ads.showPrivacyOptions(); Ads.initDone.then(() => { $('adSet').hidden = !Ads.privacyOptionsRequired; });
+requestAnimationFrame(loop);
 }
 }

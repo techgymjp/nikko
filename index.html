@@ -6,9 +6,7 @@
 <meta name="description" content="日光・華厳の滝を3Dで再現。見えない上昇気流をつかみ、97mの落ち口をめざす鯉の滝登りゲーム。てっぺんまで何分何秒?">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c8321f'/%3E%3Cpath d='M16 3c5 5 6 11 3 17l5 8-8-4-8 4 5-8c-3-6-2-12 3-17z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-screen="title">
 <canvas id="view" aria-label="華厳の滝"></canvas>
@@ -42,9 +40,17 @@
   <h2 data-t="how"></h2>
   <p class="lead" id="intro"></p>
   <div class="demo" aria-hidden="true"><i data-t="left"></i><i data-t="right"></i><i class="u" data-t="up"></i></div>
-  <ul><li data-t="hUp"></li><li data-t="hRest"></li><li data-t="hOut"></li><li data-t="hAvoid"></li><li data-t="hOrb"></li><li class="pc" data-t="hKey"></li></ul>
+  <ul><li data-t="hUp"></li><li data-t="hRest"></li><li data-t="hOut"></li><li data-t="hAvoid"></li><li data-t="hOrb"></li>
+  <li class="pc" data-t="hKey"></li>
+  </ul>
   <p class="best" id="bestT"></p>
   <button id="howGo" class="go" data-t="start"></button><button class="home" data-t="home"></button>
+  <p class="foot"><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a><button id="adSet" data-t="adSet" hidden></button><span id="ver" dir="ltr"></span></p>
+</div></section>
+
+<section id="revive" class="card"><div>
+  <h2 data-t="rvQ"></h2><p id="rvMsg"></p><div class="count"><i id="rvBar"></i></div>
+  <button id="rvGo" class="go" data-t="rvGo"></button><button id="rvNo" class="no" data-t="rvN"></button>
 </div></section>
 
 <section id="pause" class="card"><div><h2 data-t="pauseT"></h2><button id="resume" class="go" data-t="resume"></button><button class="home" data-t="home"></button></div></section>
@@ -55,12 +61,15 @@
 <section id="err" class="card"><div><p data-t="err"></p></div></section>
 
 <script src="vendor/three.min.js"></script>
-<script src="js/i18n.js?v=2"></script>
-<script src="js/sim.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/textures.js?v=2"></script>
-<script src="js/creatures.js?v=2"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/game.js?v=2"></script>
+<script src="js/ads-config.js?v=3"></script>
+<script src="js/build-info.js?v=3"></script>
+<script src="js/ads.js?v=3"></script>
+<script src="js/i18n.js?v=3"></script>
+<script src="js/sim.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/textures.js?v=3"></script>
+<script src="js/creatures.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/game.js?v=3"></script>
 </body>
 </html>

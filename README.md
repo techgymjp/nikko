@@ -28,4 +28,39 @@
 
 自己ベストは遊んだ端末のブラウザに保存されます。中禅寺湖と男体山の位置は、見栄えのため実際より近づけています。
 
-3D描画は [three.js](https://threejs.org/) r160(MIT、`vendor/` に同梱)を使っています。
+## Android 版
+
+[Capacitor](https://capacitorjs.com/) でゲームのファイルをアプリに同梱しています。アプリ ID は `jp.techgym.nikko` です(Google Play に一度公開すると変えられません)。
+
+動作確認用 APK: https://github.com/techgymjp/nikko/releases/latest/download/koi-kegon.apk
+
+<img src="docs/apk-qr.png" alt="APK のダウンロードページの QR コード" width="180">
+
+- 縦画面固定・全画面表示。プレイ中は画面が暗くなりません。
+- 戻るボタン: プレイ中は休憩、トップと結果ではアプリを終了します。別のアプリに切り替えると休憩になり、音も止まります。
+- バージョン、プライバシーポリシー、広告の設定(同意が必要な地域だけ)は遊び方ページの下にあります。
+
+### 広告(アプリだけ。Web 版には出ません)
+
+| 種類 | 出るとき |
+| --- | --- |
+| バナー | トップ・遊び方・休憩・結果の画面下。プレイ中は出しません |
+| 全画面 | 開始、休憩からの再開、もう一度登る、トップへ戻る のたび |
+| リワード | 滝壺に落ちたとき。最後まで見ると、いちばん高く登った気流から同じコースで再開(1回の挑戦で3回まで)。復活した回数は結果とシェア文に出て、自己ベストには残りません |
+
+- 広告ユニット ID は `js/ads.js` の `production`、アプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id` に入れます。ユニット ID が空の種類は、本番ビルドでは出ません。
+- Release の APK は常に Google のテスト広告です。Google Play 用の .aab だけ本番の広告になります。**本番の広告は自分でタップしないでください。**
+
+### ビルド
+
+`main` に push すると GitHub Actions(`.github/workflows/android.yml`)が APK を作り、Release `android-latest` に載せます。手元で作る場合は `npm ci` のあと `npm run android:sync`、`npm run android:open`。
+
+次の Secrets を登録すると、署名済みの .aab(Actions の成果物 `koi-kegon-release-aab`)も作ります: `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`
+
+- `scripts/fonts.sh` 同梱フォントを文言に合わせて作り直す
+- `scripts/icon.js` → `scripts/icons.py` アイコンと起動画面、`scripts/store.js` ストア用画像
+- ストアの文章は `docs/store/listing.md`
+
+## ライセンス
+
+著作権は TECH GYM K.K. にあります。閲覧のための公開です。くわしくは [LICENSE](LICENSE) を見てください。3D描画は [three.js](https://threejs.org/) r160(MIT)、書体は Yuji Boku と Zen Kaku Gothic New(SIL OFL 1.1)です。

@@ -12,17 +12,19 @@ const tick = () => {
   while (next < A.currentTime + .3) { const b = BEAT[step % 16]; if (b && (step % 32 > 15 || b >= .75 || intensity > .45)) taiko(next, b * (.24 + intensity * .18), step % 8 === 6 ? 120 : 88); const m = MEL[step % 32]; if (m !== undefined && (step >> 5) % 4 !== 3) koto(SC[(m + ((step >> 6) % 2) * 2) % 8], next, .075); step++; next += lerpT(.17, .125, intensity); }
 };
 const lerpT = (a, b, t) => a + (b - a) * t;
+const why = {}, sync = () => { if (A) why.pause || why.ad || why.away ? A.suspend() : A.resume(); };
 const ok = f => (...a) => { if (A) try { f(A.currentTime, ...a); } catch (e) { /* 音が出なくても遊べる */ } };
 KG.audio = {
   start() {
-    if (A) { A.resume(); return; }
+    why.pause = false; if (A) { sync(); return; }
     try {
       A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createGain(); out.gain.value = muted ? 0 : .8; const comp = A.createDynamicsCompressor(); out.connect(comp).connect(A.destination);
       buf = A.createBuffer(1, A.sampleRate * 3, A.sampleRate); const d = buf.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = l * .6 + w * .4; d[i] = l; }
       const s = A.createBufferSource(); s.buffer = buf; s.loop = true; roarF = A.createBiquadFilter(); roarF.type = 'lowpass'; roarF.frequency.value = 700; roar = A.createGain(); roar.gain.value = .22; s.connect(roarF).connect(roar).connect(out); s.start(); timer = setInterval(tick, 90);
     } catch (e) { A = null; }
   },
-  music(on) { playing = on; if (on) { step = 0; next = 0; } }, pause(p) { if (A) p ? A.suspend() : A.resume(); },
+  music(on) { playing = on; if (on) { step = 0; next = 0; } }, /* 止める理由(休憩・広告・別アプリ)が一つでも残っている間は鳴らさない */
+  pause(p) { why.pause = p; sync(); }, hold(p) { why.ad = p; sync(); }, away(p) { why.away = p; sync(); },
   height(h) { intensity = h; if (A) { roar.gain.setTargetAtTime(lerpT(.3, .13, h), A.currentTime, .3); roarF.frequency.setTargetAtTime(lerpT(520, 1500, h), A.currentTime, .3); } },
   mute(m) { muted = m; if (A) out.gain.setTargetAtTime(m ? 0 : .8, A.currentTime, .03); },
   leap: ok(t => { hiss(t, .4, .35, 700, .8, 2600); }), land: ok(t => { hiss(t, .28, .25, 1500, .7, 500); }), hit: ok(t => { taiko(t, .9, 60); hiss(t, .4, .2, 300, .8); }),

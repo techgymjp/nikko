@@ -1,10 +1,13 @@
+@font-face { font-family: "Yuji Boku"; src: url(fonts/yuji-boku.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; src: url(fonts/zen-kaku-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; src: url(fonts/zen-kaku-700.woff2) format("woff2"); font-display: swap; }
 :root { --shu: #c8321f; --ink: #14242b; --paper: #fdfaf3; --water: #1c5568; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #9fc3d2; color: #fff; font: 500 16px/1.7 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 section { position: fixed; inset: 0; display: none; }
-body[data-screen=title] #title, body[data-screen=how] #how, body[data-screen=play] #hud, body[data-screen=pause] #hud, body[data-screen=pause] #pause, body[data-screen=result] #result, body[data-screen=err] #err { display: block; }
+body[data-screen=title] #title, body[data-screen=how] #how, body[data-screen=play] #hud, body[data-screen=pause] #hud, body[data-screen=pause] #pause, body[data-screen=result] #result, body[data-screen=revive] #hud, body[data-screen=revive] #revive, body[data-screen=err] #err { display: block; }
 h1, h2, .big { font-family: "Yuji Boku", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 400; margin: 0; }
 button { font: inherit; font-weight: 700; color: inherit; border: 0; cursor: pointer; min-height: 48px; touch-action: none; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -63,3 +66,10 @@ body[data-end] .pad, body[data-end] #bU, body[data-end] #pauseB { display: none;
 @media (max-width: 600px) { #title h1:not(.v) { left: 18px; top: calc(max(14px, env(safe-area-inset-top)) + 62px); max-width: none; text-align: start; font-size: clamp(30px, 9vw, 40px); } }
 :root:not(:lang(ja)):not(:lang(zh-Hant)) :is(h1, h2, #say b) { font-family: Georgia, 'Noto Serif', 'Times New Roman', serif; font-weight: 700; }
 #title h1 { text-shadow: 0 2px 20px #0d2a38e0, 0 1px 4px #0d2a38; }
+
+/* 落ちたときの復活 / 遊び方の下端 / バナー広告の分だけ下を空ける */
+.count { height: 6px; background: #14242b22; border-radius: 3px; overflow: hidden; margin: 0 0 16px; } .count i { display: block; height: 100%; width: 100%; background: var(--water); }
+.card .no { background: none; margin-top: 6px; color: var(--water); } .go:disabled { opacity: .55; }
+.sheet .foot { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; justify-content: center; font-size: 14px; margin: 18px 0 0; color: #4a5a61; } .foot a, .sheet .foot button { color: var(--water); font: inherit; background: none; width: auto; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; } .sheet .foot [hidden] { display: none; }
+.menu { margin-bottom: var(--banner-h, 0px); } .sheet { padding-bottom: calc(28px + var(--banner-h, 0px)); } #how { bottom: 0; }
+.card > div { margin-top: calc(var(--banner-h, 0px) / -2); max-height: calc(94vh - var(--banner-h, 0px)); } body[data-win] #result > div { margin: 0 0 var(--banner-h, 0px); }

@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.nikko",
+  "appName": "鯉の滝登り",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f3341"
+  }
+}
