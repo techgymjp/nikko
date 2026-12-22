@@ -21,6 +21,7 @@
 ビルド不要の静的サイトです。`index.html` を開けば動きます。
 
 - `js/sim.js` ルールと難易度(`TUNE` の数値で調整)
+- `js/textures.js` 岩・葉・樹皮・うろこの質感(すべて計算で生成)
 - `js/world.js` 地形・滝・湖・季節 / `js/creatures.js` 鯉と龍 / `js/game.js` 画面と操作 / `js/audio.js` 合成音
 - `js/i18n.js` 20言語の文言
 - `tools/balance.js` 難易度の目安を測るボット(`node tools/balance.js 300`)

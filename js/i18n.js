@@ -1,6 +1,6 @@
 /* 20言語の文言。並びは KEYS の順(1行1項目)。{t}=タイム {n}=高さ・残り {o}=宝珠 */
 {
-const KEYS = 'title intro spring autumn winter start best high stamina orbs on off rest left right up s0 s0b s1 s1b s2 s2b s3 s3b tired tiredIn tiredOut surge surgeB pauseT resume home gold red blue rec fell remain again share copied noShare shWin shLose err'.split(' ');
+const KEYS = 'title intro spring autumn winter start best high stamina orbs on off rest left right up s0 s0b s1 s1b s2 s2b s3 s3b tired tiredIn tiredOut surge surgeB pauseT resume home gold red blue rec fell remain again share copied noShare shWin shLose err how hUp hRest hOut hAvoid hOrb hKey'.split(' ');
 const RAW = {
 ja: ['日本語', `鯉の華厳の滝登り
 滝の中には、*目に見えない上昇気流*があります。鯉が沈まなくなる場所を探し、そこで「上がる」。97メートル上の落ち口まで、何分何秒で行けるか。
@@ -46,8 +46,15 @@ ja: ['日本語', `鯉の華厳の滝登り
 シェアできませんでした
 日光・華厳の滝のてっぺんに{t}で到達!(宝珠{o}/10)このタイムを破れる?
 高さ97mの華厳の滝を{n}mまで登って滝壺へ…。てっぺんまで行ける?
-3Dを表示できません。WebGLが使えるブラウザで開いてください。`],
-en: ['English', `Koi Climb: Kegon Falls
+3Dを表示できません。WebGLが使えるブラウザで開いてください。
+遊び方
+「上がる」は押し続けるほど速くなり、スタミナの減りも速くなる。
+気流の中で手を離すと、スタミナが戻る。湯波を取っても回復し、湯波はいつも気流の中に浮かんでいる。
+気流の中では、スタミナが0でも落ちない。気流の外で力尽きると、滝壺まで落ちて終わり。
+落石、流木、突き出た岩、鉄砲水は左右によける。
+宝珠を集めた数で、最後に変わる龍の色が決まる。
+キーボード:左右の矢印キーで移動、上矢印かスペースで上がる、Pで休む。`],
+en: ['English', `Koi to Dragon: Climb the Great Waterfall
 *Invisible updrafts* hide inside the waterfall. Find the spot where your koi stops sinking, then press Up. How fast can you reach the top, 97 metres above?
 Spring
 Autumn
@@ -91,8 +98,15 @@ Copied. Paste it to share
 Could not share
 I reached the top of Kegon Falls in {t}! (Orbs {o}/10) Can you beat my time?
 I climbed {n} m of the 97 m Kegon Falls, then fell. Can you reach the top?
-3D is unavailable. Please use a browser that supports WebGL.`],
-es: ['Español', `La carpa de Kegon
+3D is unavailable. Please use a browser that supports WebGL.
+How to play
+The longer you hold Up, the faster you climb and the faster stamina drains.
+Let go inside an updraft to recover stamina. Yuba rolls also restore it, and they always float inside an updraft.
+In an updraft you never fall, even with no stamina. Run out anywhere else and you fall to the basin.
+Dodge falling rocks, driftwood, jutting crags and flash floods.
+The orbs you collect decide the colour of the dragon you become.
+Keyboard: left and right arrows to move, up arrow or Space to climb, P to pause.`],
+es: ['Español', `De carpa a dragón: sube la gran cascada
 En la cascada se esconden *corrientes ascendentes invisibles*. Busca el punto donde la carpa deja de hundirse y pulsa Subir. ¿Cuánto tardarás en llegar a la cima, a 97 metros?
 Primavera
 Otoño
@@ -136,8 +150,15 @@ Copiado. Pégalo para compartir
 No se pudo compartir
 ¡Llegué a la cima de la cascada Kegon en {t}! (Perlas {o}/10) ¿Puedes superarlo?
 Subí {n} m de los 97 m de la cascada Kegon y caí. ¿Llegarás a la cima?
-No se puede mostrar el 3D. Usa un navegador compatible con WebGL.`],
-pt: ['Português', `A carpa de Kegon
+No se puede mostrar el 3D. Usa un navegador compatible con WebGL.
+Cómo jugar
+Cuanto más mantengas Subir, más rápido irás y más energía gastarás.
+Suelta el botón dentro de una corriente para recuperar energía. Los rollos de yuba también la reponen y siempre flotan dentro de una corriente.
+En una corriente no caes aunque no te quede energía. Si se agota fuera, caerás hasta la poza.
+Esquiva rocas, troncos, salientes y crecidas repentinas.
+Las perlas que reúnas deciden el color de tu dragón.
+Teclado: flechas izquierda y derecha para moverte, flecha arriba o Espacio para subir, P para pausar.`],
+pt: ['Português', `De carpa a dragão: suba a grande cachoeira
 Há *correntes ascendentes invisíveis* na cachoeira. Encontre o ponto onde a carpa para de afundar e aperte Subir. Em quanto tempo você chega ao topo, 97 metros acima?
 Primavera
 Outono
@@ -181,8 +202,15 @@ Copiado. Cole para compartilhar
 Não foi possível compartilhar
 Cheguei ao topo da cachoeira Kegon em {t}! (Pérolas {o}/10) Você consegue superar?
 Subi {n} m dos 97 m da cachoeira Kegon e caí. Você chega ao topo?
-Não é possível exibir o 3D. Use um navegador com suporte a WebGL.`],
-de: ['Deutsch', `Koi am Kegon-Wasserfall
+Não é possível exibir o 3D. Use um navegador com suporte a WebGL.
+Como jogar
+Quanto mais você segura Subir, mais rápido sobe e mais energia gasta.
+Solte o botão dentro de uma corrente para recuperar energia. Os rolinhos de yuba também recuperam e sempre flutuam dentro de uma corrente.
+Na corrente você não cai, mesmo sem energia. Se ela acabar fora dali, você cai até o poço.
+Desvie de pedras, troncos, rochas salientes e enxurradas.
+As pérolas que você junta definem a cor do seu dragão.
+Teclado: setas esquerda e direita para mover, seta para cima ou Espaço para subir, P para pausar.`],
+de: ['Deutsch', `Vom Koi zum Drachen: Den großen Wasserfall hinauf
 Im Wasserfall verbergen sich *unsichtbare Aufströmungen*. Finde die Stelle, an der dein Koi nicht mehr sinkt, und drücke Hoch. Wie schnell schaffst du die 97 Meter bis nach oben?
 Frühling
 Herbst
@@ -226,8 +254,15 @@ Kopiert. Zum Teilen einfügen
 Teilen nicht möglich
 Ich war in {t} oben am Kegon-Wasserfall! (Perlen {o}/10) Schlägst du meine Zeit?
 Ich kam am 97 m hohen Kegon-Wasserfall {n} m hoch, dann fiel ich. Schaffst du es nach oben?
-3D kann nicht angezeigt werden. Bitte einen Browser mit WebGL verwenden.`],
-fr: ['Français', `La carpe de Kegon
+3D kann nicht angezeigt werden. Bitte einen Browser mit WebGL verwenden.
+Anleitung
+Je länger du Hoch hältst, desto schneller steigst du und desto schneller sinkt die Ausdauer.
+Lass in einer Aufströmung los, um dich zu erholen. Auch Yuba-Rollen geben Ausdauer und treiben immer in einer Aufströmung.
+In einer Aufströmung fällst du auch ohne Ausdauer nicht. Geht sie dir außerhalb aus, stürzt du ins Becken.
+Weiche Steinen, Treibholz, Felsvorsprüngen und Sturzfluten aus.
+Die Zahl der Perlen bestimmt die Farbe deines Drachen.
+Tastatur: Pfeil links und rechts zum Bewegen, Pfeil hoch oder Leertaste zum Steigen, P für Pause.`],
+fr: ['Français', `De la carpe au dragon : remontez la grande cascade
 La cascade cache des *courants ascendants invisibles*. Trouvez l’endroit où la carpe cesse de couler, puis appuyez sur Monter. En combien de temps atteindrez-vous le sommet, 97 mètres plus haut ?
 Printemps
 Automne
@@ -271,8 +306,15 @@ Copié. Collez pour partager
 Partage impossible
 J’ai atteint le sommet de la cascade de Kegon en {t} ! (Perles {o}/10) Ferez-vous mieux ?
 J’ai remonté {n} m des 97 m de la cascade de Kegon, puis je suis tombé. Atteindrez-vous le sommet ?
-Affichage 3D impossible. Utilisez un navigateur compatible WebGL.`],
-it: ['Italiano', `La carpa di Kegon
+Affichage 3D impossible. Utilisez un navigateur compatible WebGL.
+Comment jouer
+Plus vous maintenez Monter, plus vous allez vite et plus l’endurance baisse.
+Relâchez dans un courant pour récupérer. Les rouleaux de yuba redonnent aussi de l’endurance et flottent toujours dans un courant.
+Dans un courant, vous ne tombez pas, même sans endurance. À bout de forces ailleurs, vous tombez jusqu’au bassin.
+Évitez les rochers, le bois flotté, les saillies et les crues soudaines.
+Le nombre de perles détermine la couleur de votre dragon.
+Clavier : flèches gauche et droite pour bouger, flèche haut ou Espace pour monter, P pour la pause.`],
+it: ['Italiano', `Da carpa a drago: risali la grande cascata
 Nella cascata si nascondono *correnti ascensionali invisibili*. Trova il punto in cui la carpa smette di affondare e premi Su. In quanto tempo arriverai in cima, 97 metri più in alto?
 Primavera
 Autunno
@@ -316,8 +358,15 @@ Copiato. Incolla per condividere
 Condivisione non riuscita
 Ho raggiunto la cima della cascata Kegon in {t}! (Perle {o}/10) Sai fare di meglio?
 Ho risalito {n} m dei 97 m della cascata Kegon, poi sono caduto. Arriverai in cima?
-Impossibile mostrare il 3D. Usa un browser che supporti WebGL.`],
-ko: ['한국어', `잉어의 게곤 폭포 오르기
+Impossibile mostrare il 3D. Usa un browser che supporti WebGL.
+Come si gioca
+Più tieni premuto Su, più sali veloce e più energia consumi.
+Lascia il pulsante dentro una corrente per recuperare. Anche i rotolini di yuba ridanno energia e galleggiano sempre in una corrente.
+In una corrente non cadi, nemmeno senza energia. Se finisce altrove, precipiti nella pozza.
+Evita massi, tronchi, sporgenze e piene improvvise.
+Le perle raccolte decidono il colore del tuo drago.
+Tastiera: frecce sinistra e destra per muoverti, freccia su o Spazio per salire, P per la pausa.`],
+ko: ['한국어', `잉어, 폭포를 올라 용이 되다
 폭포 속에는 *보이지 않는 상승 기류*가 있습니다. 잉어가 가라앉지 않는 곳을 찾아 ‘위로’를 누르세요. 97미터 위 꼭대기까지 몇 분 몇 초 만에 오를 수 있을까요?
 신록
 단풍
@@ -361,8 +410,15 @@ ko: ['한국어', `잉어의 게곤 폭포 오르기
 공유하지 못했습니다
 닛코 게곤 폭포 꼭대기에 {t} 만에 도착! (보주 {o}/10) 이 기록을 깰 수 있나요?
 97m 게곤 폭포를 {n}m까지 오르고 떨어졌습니다. 꼭대기까지 갈 수 있나요?
-3D를 표시할 수 없습니다. WebGL을 지원하는 브라우저를 사용하세요.`],
-'zh-Hant': ['繁體中文', `鯉魚躍華嚴瀑布
+3D를 표시할 수 없습니다. WebGL을 지원하는 브라우저를 사용하세요.
+플레이 방법
+‘위로’를 오래 누를수록 빨라지지만 스태미나도 빨리 줄어듭니다.
+기류 안에서 손을 떼면 스태미나가 회복됩니다. 유바를 먹어도 회복되며, 유바는 항상 기류 안에 떠 있습니다.
+기류 안에서는 스태미나가 0이어도 떨어지지 않습니다. 기류 밖에서 힘이 다하면 폭호까지 떨어집니다.
+낙석, 유목, 튀어나온 바위, 급류를 좌우로 피하세요.
+모은 보주의 수에 따라 용의 색이 정해집니다.
+키보드: 좌우 화살표로 이동, 위 화살표나 스페이스로 오르기, P로 쉬기.`],
+'zh-Hant': ['繁體中文', `鯉魚躍瀑化龍
 瀑布中藏著*看不見的上升氣流*。找到鯉魚不再下沉的位置,再按「上升」。你能用幾分幾秒登上97公尺高的瀑頂?
 新綠
 紅葉
@@ -406,8 +462,15 @@ ko: ['한국어', `잉어의 게곤 폭포 오르기
 無法分享
 我用{t}登上了日光華嚴瀑布的頂端!(寶珠{o}/10)你能打破這個時間嗎?
 97公尺高的華嚴瀑布,我登到{n}公尺就墜落了。你能登頂嗎?
-無法顯示3D。請使用支援WebGL的瀏覽器。`],
-id: ['Bahasa Indonesia', `Koi Air Terjun Kegon
+無法顯示3D。請使用支援WebGL的瀏覽器。
+玩法
+「上升」按得越久越快,體力也消耗得越快。
+在氣流中放開手,體力就會恢復。吃到湯波也能恢復,而湯波總是漂在氣流之中。
+在氣流中,即使體力為0也不會墜落。在氣流外耗盡體力,就會一路墜入瀑潭。
+左右閃避落石、漂流木、突出的岩石和山洪。
+收集的寶珠數量決定你化身之龍的顏色。
+鍵盤:左右方向鍵移動,上方向鍵或空白鍵上升,P鍵休息。`],
+id: ['Bahasa Indonesia', `Dari Koi Menjadi Naga: Panjat Air Terjun Raksasa
 Ada *arus naik tak terlihat* di dalam air terjun. Temukan tempat ikan koi berhenti tenggelam, lalu tekan Naik. Secepat apa kamu mencapai puncak, 97 meter di atas?
 Musim semi
 Musim gugur
@@ -451,8 +514,15 @@ Tersalin. Tempel untuk membagikan
 Gagal membagikan
 Aku mencapai puncak Air Terjun Kegon dalam {t}! (Mutiara {o}/10) Bisa lebih cepat?
 Aku memanjat {n} m dari 97 m Air Terjun Kegon, lalu jatuh. Bisakah kamu sampai puncak?
-3D tidak dapat ditampilkan. Gunakan browser yang mendukung WebGL.`],
-ru: ['Русский', `Карп и водопад Кэгон
+3D tidak dapat ditampilkan. Gunakan browser yang mendukung WebGL.
+Cara bermain
+Makin lama Naik ditekan, makin cepat kamu naik dan makin cepat stamina habis.
+Lepaskan tombol di dalam arus naik untuk memulihkan stamina. Gulungan yuba juga memulihkannya dan selalu mengapung di dalam arus.
+Di dalam arus kamu tidak jatuh meski stamina habis. Jika habis di luar arus, kamu jatuh ke kolam.
+Hindari batu jatuh, kayu hanyut, batu menonjol, dan banjir bandang.
+Jumlah mutiara menentukan warna nagamu.
+Keyboard: panah kiri dan kanan untuk bergerak, panah atas atau Spasi untuk naik, P untuk jeda.`],
+ru: ['Русский', `Из карпа в дракона: вверх по великому водопаду
 В водопаде скрыты *невидимые восходящие потоки*. Найдите место, где карп перестаёт тонуть, и жмите «Вверх». За сколько вы подниметесь на вершину, на 97 метров?
 Весна
 Осень
@@ -496,8 +566,15 @@ ru: ['Русский', `Карп и водопад Кэгон
 Не удалось поделиться
 Вершина водопада Кэгон за {t}! (Жемчуг {o}/10) Сможете быстрее?
 Высота водопада Кэгон 97 м. Мой результат: {n} м и падение. Доберётесь до вершины?
-Не удаётся показать 3D. Откройте игру в браузере с поддержкой WebGL.`],
-vi: ['Tiếng Việt', `Cá chép vượt thác Kegon
+Не удаётся показать 3D. Откройте игру в браузере с поддержкой WebGL.
+Как играть
+Чем дольше держите «Вверх», тем быстрее подъём и тем быстрее уходят силы.
+Отпустите кнопку внутри потока, чтобы восстановить силы. Рулетики юба тоже их восполняют и всегда плавают внутри потока.
+В потоке вы не упадёте даже без сил. Если силы кончатся вне потока, карп упадёт в чашу.
+Уклоняйтесь от камней, брёвен, выступов и паводков.
+От числа жемчужин зависит цвет вашего дракона.
+Клавиатура: стрелки влево и вправо для движения, стрелка вверх или пробел для подъёма, P для паузы.`],
+vi: ['Tiếng Việt', `Cá chép vượt thác hóa rồng
 Trong thác có những *luồng nước nâng vô hình*. Hãy tìm nơi cá chép ngừng chìm rồi nhấn Lên. Bạn mất bao lâu để lên tới đỉnh, cao 97 mét?
 Mùa xuân
 Mùa thu
@@ -541,8 +618,15 @@ Chia sẻ
 Không thể chia sẻ
 Tôi đã lên đỉnh thác Kegon trong {t}! (Ngọc {o}/10) Bạn có nhanh hơn không?
 Tôi leo được {n} m trên thác Kegon cao 97 m rồi rơi. Bạn lên tới đỉnh được không?
-Không thể hiển thị 3D. Hãy dùng trình duyệt hỗ trợ WebGL.`],
-tr: ['Türkçe', `Koi Kegon Şelalesi’nde
+Không thể hiển thị 3D. Hãy dùng trình duyệt hỗ trợ WebGL.
+Cách chơi
+Giữ Lên càng lâu thì càng nhanh, và thể lực cũng giảm càng nhanh.
+Thả tay khi ở trong luồng nâng để hồi thể lực. Cuộn yuba cũng giúp hồi và luôn trôi trong luồng nâng.
+Trong luồng nâng, bạn không rơi dù hết thể lực. Kiệt sức ở ngoài thì sẽ rơi xuống hồ.
+Tránh đá rơi, gỗ trôi, mỏm đá và lũ quét.
+Số ngọc thu được quyết định màu rồng của bạn.
+Bàn phím: mũi tên trái, phải để di chuyển, mũi tên lên hoặc phím cách để lên, P để nghỉ.`],
+tr: ['Türkçe', `Balıktan Ejderhaya: Dev Şelaleye Tırman
 Şelalenin içinde *görünmez yükselen akıntılar* var. Koinin batmadığı yeri bul ve Yukarı’ya bas. 97 metre yukarıdaki tepeye ne kadar sürede çıkarsın?
 İlkbahar
 Sonbahar
@@ -586,8 +670,15 @@ Kopyalandı. Paylaşmak için yapıştır
 Paylaşılamadı
 Kegon Şelalesi’nin tepesine {t} sürede çıktım! (İnci {o}/10) Geçebilir misin?
 97 m’lik Kegon Şelalesi’nde {n} m tırmanıp düştüm. Sen tepeye çıkabilir misin?
-3B görüntülenemiyor. WebGL destekleyen bir tarayıcı kullan.`],
-th: ['ไทย', `ปลาคาร์ปพิชิตน้ำตกเคกอน
+3B görüntülenemiyor. WebGL destekleyen bir tarayıcı kullan.
+Nasıl oynanır
+Yukarı’yı ne kadar uzun basılı tutarsan o kadar hızlanırsın, gücün de o kadar çabuk azalır.
+Akıntının içinde bırakınca gücün geri gelir. Yuba ruloları da güç verir ve hep akıntının içinde yüzer.
+Akıntıda gücün bitse bile düşmezsin. Akıntı dışında tükenirsen havuza düşersin.
+Düşen kayalardan, kütüklerden, çıkıntılardan ve ani sellerden kaç.
+Topladığın inci sayısı ejderhanın rengini belirler.
+Klavye: hareket için sol ve sağ ok, tırmanmak için yukarı ok veya Boşluk, mola için P.`],
+th: ['ไทย', `ปลาคาร์ปปีนน้ำตกกลายเป็นมังกร
 ในน้ำตกมี*กระแสน้ำพุ่งขึ้นที่มองไม่เห็น* หาจุดที่ปลาคาร์ปหยุดจม แล้วกด “ขึ้น” คุณจะไปถึงยอดน้ำตกสูง 97 เมตรได้ในเวลาเท่าไร
 ใบไม้ผลิ
 ใบไม้ร่วง
@@ -631,8 +722,15 @@ th: ['ไทย', `ปลาคาร์ปพิชิตน้ำตกเค�
 แชร์ไม่สำเร็จ
 ฉันขึ้นถึงยอดน้ำตกเคกอนใน {t}! (ลูกแก้ว {o}/10) คุณทำได้เร็วกว่านี้ไหม
 ฉันปีนน้ำตกเคกอนสูง 97 ม. ได้ {n} ม. แล้วตกลงมา คุณจะไปถึงยอดได้ไหม
-แสดงภาพ 3 มิติไม่ได้ โปรดใช้เบราว์เซอร์ที่รองรับ WebGL`],
-ar: ['العربية', `كوي وشلال كيغون
+แสดงภาพ 3 มิติไม่ได้ โปรดใช้เบราว์เซอร์ที่รองรับ WebGL
+วิธีเล่น
+ยิ่งกด “ขึ้น” ค้างนาน ยิ่งเร็ว และพลังก็ยิ่งหมดเร็ว
+ปล่อยมือขณะอยู่ในกระแสน้ำเพื่อฟื้นพลัง ยูบะม้วนก็ช่วยฟื้นพลัง และจะลอยอยู่ในกระแสน้ำเสมอ
+ในกระแสน้ำ แม้พลังเป็น 0 ก็ไม่ตก แต่ถ้าหมดแรงนอกกระแสน้ำจะตกลงไปถึงแอ่ง
+หลบหินตก ท่อนไม้ โขดหิน และน้ำป่า
+จำนวนลูกแก้วที่เก็บได้กำหนดสีของมังกร
+คีย์บอร์ด: ลูกศรซ้ายขวาเพื่อเคลื่อนที่ ลูกศรขึ้นหรือ Space เพื่อขึ้น และ P เพื่อพัก`],
+ar: ['العربية', `من سمكة إلى تنين: تسلّق الشلال العظيم
 في الشلال *تيارات صاعدة غير مرئية*. ابحث عن الموضع الذي تتوقف فيه السمكة عن الغرق، ثم اضغط «صعود». كم ستستغرق لبلوغ القمة على ارتفاع 97 مترًا؟
 الربيع
 الخريف
@@ -676,8 +774,15 @@ ar: ['العربية', `كوي وشلال كيغون
 تعذّرت المشاركة
 بلغتُ قمة شلال كيغون في {t}! (اللآلئ {o}/10) هل يمكنك التفوق على وقتي؟
 تسلقتُ {n} م من شلال كيغون البالغ 97 م ثم سقطت. هل تصل إلى القمة؟
-تعذّر عرض الرسوم ثلاثية الأبعاد. استخدم متصفحًا يدعم WebGL.`],
-hi: ['हिन्दी', `कोई मछली और केगोन झरना
+تعذّر عرض الرسوم ثلاثية الأبعاد. استخدم متصفحًا يدعم WebGL.
+طريقة اللعب
+كلما أطلت الضغط على «صعود» زادت سرعتك وزاد استهلاك الطاقة.
+ارفع يدك داخل التيار لتستعيد الطاقة. لفائف اليوبا تعيدها أيضًا، وهي تطفو دائمًا داخل التيار.
+داخل التيار لا تسقط حتى لو نفدت طاقتك. أما إذا نفدت خارجه فستسقط إلى الحوض.
+تفادَ الصخور المتساقطة والأخشاب والنتوءات والسيول.
+عدد اللآلئ التي تجمعها يحدد لون التنين.
+لوحة المفاتيح: السهمان الأيسر والأيمن للحركة، والسهم العلوي أو المسافة للصعود، وP للاستراحة.`],
+hi: ['हिन्दी', `मछली से ड्रैगन: विशाल झरने की चढ़ाई
 झरने में *अदृश्य ऊपर उठती धाराएँ* हैं। वह जगह खोजें जहाँ मछली डूबना बंद कर दे, फिर “ऊपर” दबाएँ। 97 मीटर ऊँची चोटी तक आप कितने समय में पहुँचेंगे?
 वसंत
 पतझड़
@@ -721,8 +826,15 @@ hi: ['हिन्दी', `कोई मछली और केगोन झर
 साझा नहीं हो सका
 मैं {t} में केगोन झरने की चोटी पर! (मोती {o}/10) क्या आप यह समय तोड़ सकते हैं?
 97 मी ऊँचे केगोन झरने पर {n} मी तक चढ़ाई, फिर गिरावट। क्या आप चोटी तक पहुँचेंगे?
-3D नहीं दिख सकता। WebGL वाला ब्राउज़र इस्तेमाल करें।`],
-bn: ['বাংলা', `কোই মাছ ও কেগন জলপ্রপাত
+3D नहीं दिख सकता। WebGL वाला ब्राउज़र इस्तेमाल करें।
+कैसे खेलें
+“ऊपर” जितनी देर दबाएँगे, उतनी तेज़ी से चढ़ेंगे और ताक़त भी उतनी तेज़ी से घटेगी।
+धारा के अंदर बटन छोड़ने पर ताक़त लौटती है। युबा रोल से भी ताक़त मिलती है और वे हमेशा धारा के अंदर तैरते हैं।
+धारा के अंदर ताक़त शून्य होने पर भी आप नहीं गिरते। बाहर ताक़त ख़त्म हुई तो सीधे कुंड में गिरेंगे।
+गिरते पत्थर, लकड़ी, उभरी चट्टान और अचानक बाढ़ से बचें।
+जमा किए मोती आपके ड्रैगन का रंग तय करते हैं।
+कीबोर्ड: चलने के लिए बायाँ और दायाँ तीर, चढ़ने के लिए ऊपर तीर या स्पेस, विराम के लिए P।`],
+bn: ['বাংলা', `মাছ থেকে ড্রাগন: বিশাল জলপ্রপাতে আরোহণ
 জলপ্রপাতে আছে *অদৃশ্য ঊর্ধ্বমুখী স্রোত*। যেখানে মাছ আর ডোবে না সেই জায়গা খুঁজে “উপরে” চাপুন। ৯৭ মিটার উঁচু চূড়ায় পৌঁছাতে কত সময় লাগবে?
 বসন্ত
 শরৎ
@@ -766,8 +878,15 @@ bn: ['বাংলা', `কোই মাছ ও কেগন জলপ্রপ
 শেয়ার করা যায়নি
 আমি {t} সময়ে কেগন জলপ্রপাতের চূড়ায় পৌঁছেছি! (মুক্তা {o}/10) আপনি কি আরও দ্রুত পারবেন?
 ৯৭ মি উঁচু কেগন জলপ্রপাতে {n} মি উঠে পড়ে গেছি। আপনি কি চূড়ায় পৌঁছাতে পারবেন?
-3D দেখানো যাচ্ছে না। WebGL সমর্থিত ব্রাউজার ব্যবহার করুন।`],
-ur: ['اردو', `کوئی مچھلی اور کیگون آبشار
+3D দেখানো যাচ্ছে না। WebGL সমর্থিত ব্রাউজার ব্যবহার করুন।
+কীভাবে খেলবেন
+“উপরে” যত বেশি চেপে রাখবেন, তত দ্রুত উঠবেন আর শক্তিও তত দ্রুত কমবে।
+স্রোতের ভেতরে বোতাম ছাড়লে শক্তি ফেরে। ইউবা রোলেও শক্তি বাড়ে, আর সেগুলো সবসময় স্রোতের ভেতরে ভাসে।
+স্রোতের ভেতরে শক্তি শূন্য হলেও পড়বেন না। বাইরে শক্তি ফুরোলে কুণ্ড পর্যন্ত পড়ে যাবেন।
+পড়ন্ত পাথর, কাঠ, বেরিয়ে থাকা শিলা আর হঠাৎ বন্যা এড়িয়ে চলুন।
+কত মুক্তা জমালেন তা ড্রাগনের রং ঠিক করে।
+কিবোর্ড: সরতে বাম ও ডান তীর, উঠতে উপরের তীর বা স্পেস, বিরতিতে P।`],
+ur: ['اردو', `مچھلی سے ڈریگن: عظیم آبشار کی چڑھائی
 آبشار میں *نظر نہ آنے والی اوپر اٹھتی لہریں* ہیں۔ وہ جگہ ڈھونڈیں جہاں مچھلی ڈوبنا بند کر دے، پھر ”اوپر“ دبائیں۔ 97 میٹر اونچی چوٹی تک آپ کتنی دیر میں پہنچیں گے؟
 بہار
 خزاں
@@ -811,8 +930,15 @@ ur: ['اردو', `کوئی مچھلی اور کیگون آبشار
 شیئر نہیں ہو سکا
 میں {t} میں کیگون آبشار کی چوٹی پر! (موتی {o}/10) کیا آپ یہ وقت توڑ سکتے ہیں؟
 97 میٹر اونچی کیگون آبشار پر {n} میٹر تک چڑھائی، پھر گراوٹ۔ کیا آپ چوٹی تک پہنچیں گے؟
-3D نہیں دکھایا جا سکتا۔ WebGL والا براؤزر استعمال کریں۔`],
-sw: ['Kiswahili', `Koi wa Maporomoko ya Kegon
+3D نہیں دکھایا جا سکتا۔ WebGL والا براؤزر استعمال کریں۔
+کھیلنے کا طریقہ
+”اوپر“ جتنی دیر دبائیں گے، اتنی تیزی سے چڑھیں گے اور طاقت بھی اتنی تیزی سے گھٹے گی۔
+لہر کے اندر بٹن چھوڑنے سے طاقت لوٹتی ہے۔ یوبا رول سے بھی طاقت ملتی ہے اور وہ ہمیشہ لہر کے اندر تیرتے ہیں۔
+لہر کے اندر طاقت صفر ہو تب بھی آپ نہیں گرتے۔ باہر طاقت ختم ہوئی تو سیدھا تالاب میں گریں گے۔
+گرتے پتھروں، لکڑی، ابھری چٹانوں اور اچانک سیلاب سے بچیں۔
+جمع کیے گئے موتی آپ کے ڈریگن کا رنگ طے کرتے ہیں۔
+کی بورڈ: حرکت کے لیے بایاں اور دایاں تیر، چڑھنے کے لیے اوپر کا تیر یا اسپیس، وقفے کے لیے P۔`],
+sw: ['Kiswahili', `Kutoka Samaki Hadi Joka: Panda Maporomoko Makubwa
 Ndani ya maporomoko kuna *mikondo ya kupanda isiyoonekana*. Tafuta mahali ambapo samaki haendelei kuzama, kisha bonyeza Juu. Utafika kileleni, mita 97 juu, kwa muda gani?
 Masika
 Vuli
@@ -856,8 +982,15 @@ Imenakiliwa. Bandika ili kushiriki
 Imeshindwa kushiriki
 Nimefika kilele cha Maporomoko ya Kegon kwa {t}! (Lulu {o}/10) Unaweza kunishinda?
 Nimepanda mita {n} kati ya 97 za Maporomoko ya Kegon, kisha nikaanguka. Utafika kileleni?
-3D haiwezi kuonyeshwa. Tumia kivinjari kinachotumia WebGL.`],
-ta: ['தமிழ்', `கெகோன் அருவியில் கோய் மீன்
+3D haiwezi kuonyeshwa. Tumia kivinjari kinachotumia WebGL.
+Jinsi ya kucheza
+Kadiri unavyoshikilia Juu, ndivyo unavyopanda haraka na nguvu kuisha haraka.
+Achilia kitufe ndani ya mkondo ili kurudisha nguvu. Yuba pia hurudisha nguvu, na daima huelea ndani ya mkondo.
+Ndani ya mkondo huanguki hata nguvu zikiisha. Zikiisha nje ya mkondo, utaanguka hadi bwawani.
+Kwepa mawe, magogo, miamba iliyochomoza na mafuriko ya ghafla.
+Idadi ya lulu huamua rangi ya joka lako.
+Kibodi: mishale ya kushoto na kulia kusogea, mshale wa juu au Space kupanda, P kupumzika.`],
+ta: ['தமிழ்', `மீன் டிராகனாகும் கதை: பேரருவியில் ஏறு
 அருவிக்குள் *கண்ணுக்குத் தெரியாத மேல்நோக்கு நீரோட்டங்கள்* உள்ளன. மீன் மூழ்காத இடத்தைக் கண்டுபிடித்து “மேலே” அழுத்துங்கள். 97 மீட்டர் உயர உச்சியை எவ்வளவு நேரத்தில் அடைவீர்கள்?
 வசந்தம்
 இலையுதிர்
@@ -901,7 +1034,14 @@ ta: ['தமிழ்', `கெகோன் அருவியில் கோ�
 பகிர முடியவில்லை
 கெகோன் அருவியின் உச்சியை {t} நேரத்தில் அடைந்தேன்! (முத்து {o}/10) இதை முறியடிக்க முடியுமா?
 97 மீ உயரக் கெகோன் அருவியில் {n} மீ ஏறி விழுந்தேன். உங்களால் உச்சியை அடைய முடியுமா?
-3D காட்ட முடியவில்லை. WebGL ஆதரிக்கும் உலாவியைப் பயன்படுத்துங்கள்.`],
+3D காட்ட முடியவில்லை. WebGL ஆதரிக்கும் உலாவியைப் பயன்படுத்துங்கள்.
+விளையாடும் முறை
+“மேலே” பொத்தானை நீண்ட நேரம் அழுத்தினால் வேகம் கூடும், ஆற்றலும் விரைவாகக் குறையும்.
+நீரோட்டத்திற்குள் பொத்தானை விட்டால் ஆற்றல் திரும்பும். யுபா சுருள்களும் ஆற்றல் தரும், அவை எப்போதும் நீரோட்டத்திற்குள் மிதக்கும்.
+நீரோட்டத்திற்குள் ஆற்றல் தீர்ந்தாலும் விழமாட்டீர்கள். வெளியே தீர்ந்தால் குளம் வரை விழுவீர்கள்.
+விழும் பாறைகள், மரக்கட்டைகள், நீட்டிய பாறைகள், திடீர் வெள்ளம் ஆகியவற்றைத் தவிர்க்கவும்.
+சேகரிக்கும் முத்துகளின் எண்ணிக்கை உங்கள் டிராகனின் நிறத்தைத் தீர்மானிக்கும்.
+விசைப்பலகை: நகர இடது, வலது அம்புகள், ஏற மேல் அம்பு அல்லது Space, இடைவேளைக்கு P.`],
 };
 const LANGS = {}; for (const k in RAW) { const l = RAW[k][1].split('\n'); if (l.length !== KEYS.length) throw new Error('i18n ' + k + ': ' + l.length + '/' + KEYS.length); LANGS[k] = { name: RAW[k][0] }; KEYS.forEach((q, i) => { LANGS[k][q] = l[i]; }); }
 const guess = list => { for (const l of list) { const b = l.toLowerCase().split('-')[0]; if (b === 'zh') return 'zh-Hant'; if (b === 'in') return 'id'; if (LANGS[b]) return b; } return 'en'; };

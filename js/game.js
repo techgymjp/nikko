@@ -7,21 +7,26 @@ const metres = y => clamp(y / 3, 0, 97);
 const screen = s => { document.body.dataset.screen = s; };
 let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
 if (gl) {
+gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .5, 6000), world = KG.createWorld(scene), koi = KG.createKoi(), dragon = KG.createDragon(); scene.add(koi, dragon);
 let px = Math.min(devicePixelRatio || 1, 2), season = store.get('season', 'autumn'); if (!KG.SEASONS[season]) season = 'autumn';
 const size = () => { const w = innerWidth, h = innerHeight; gl.setPixelRatio(px); gl.setSize(w, h, false); cam.aspect = w / h; KG.portrait = w < h; KG.uPx.value = h * px * .95; };
 addEventListener('resize', size); size();
 
+/* 空と谷の映り込み(鯉のつや、濡れた岩) */
+const pm = new T.PMREMGenerator(gl); let env = null;
+const reflect = () => { const s = new T.Scene(), S = KG.SEASONS[season], c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d'), k = g.createLinearGradient(0, 0, 0, 64); k.addColorStop(0, S.sky[0]); k.addColorStop(.46, S.sky[1]); k.addColorStop(.54, S.ground); k.addColorStop(1, '#2c3a3c'); g.fillStyle = k; g.fillRect(0, 0, 8, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; s.add(new T.Mesh(new T.SphereGeometry(10, 16, 16), new T.MeshBasicMaterial({ map: t, side: T.BackSide }))); const l = new T.Mesh(new T.SphereGeometry(1.1), new T.MeshBasicMaterial({ color: new T.Color(14, 13, 11) })); l.position.set(3, 6, 4); s.add(l); const old = env; env = pm.fromScene(s, .03); [koi, dragon].forEach(o => o.traverse(m => { for (const q of [].concat(m.material || [])) { q.envMap = env.texture; q.envMapIntensity = o === koi ? .3 : .6; } })); for (const q of [mOrb, mYuba, mBand, mIce, mLog, mRock, mCrag]) { q.envMap = env.texture; q.envMapIntensity = .5; } if (old) old.dispose(); };
+
 /* 小道具 */
-const rockG = (() => { const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .8 + .38 * KG.hash(Math.round(p.getX(i) * 40), Math.round(p.getY(i) * 40 + p.getZ(i) * 90)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); return g; })();
-const lam = (c, e) => new T.MeshPhongMaterial({ color: c, flatShading: true, emissive: e || '#000', shininess: 60, specular: '#667' });
-const mRock = lam('#544a45'), mCrag = lam('#3f4a42'), mIce = lam('#d4eefa', '#3b6a80'), mLog = lam('#6d4527'), mCut = lam('#d6ab72'), mOrb = lam('#ffc83a', '#a35a00'), mYuba = lam('#fff0c2', '#6b5a32'), mBand = lam('#3f7a45', '#1c3a20');
+const rockGs = [1, 2, 3].map(i => KG.boulder(i * 5.3));
+const lam = (c, e) => new T.MeshPhysicalMaterial({ color: c, emissive: e || '#000', roughness: .35, clearcoat: .5 });
+const mRock = KG.rockMat({ scale: 2.6, bump: 1.2, obj: true, snow: false, mat: { color: '#7d6f66', roughness: .5 } }), mCrag = KG.rockMat({ scale: 2.8, bump: 1.2, obj: true, snow: false, mat: { color: '#5b665a', roughness: .42 } }), mIce = lam('#d4eefa', '#3b6a80'), mLog = new T.MeshPhysicalMaterial({ map: KG.barkTex, bumpMap: KG.barkTex, bumpScale: 3, roughness: .6, clearcoat: .35 }), mCut = new T.MeshStandardMaterial({ map: KG.ringTex, roughness: .7 }), mOrb = lam('#ffc83a', '#a35a00'), mYuba = lam('#fff0c2', '#6b5a32'), mBand = lam('#3f7a45', '#1c3a20');
 const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
 const halo = (c, s, o, add) => { const m = new T.Sprite(new T.SpriteMaterial({ map: sprite, color: c, opacity: o, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.scale.set(s, s, 1); m.renderOrder = 3; return m; };
-const make = { rock(f) { const g = new T.Group(), ic = season === 'winter', m = new T.Mesh(ic ? new T.ConeGeometry(.75, 3.4, 6).rotateX(Math.PI) : rockG, ic ? mIce : mRock); m.scale.setScalar(f.r * 1.12); g.add(m); g.userData.spin = !ic && m; const h = halo('#fff', f.r * 4.6, .8); h.position.set(0, -f.r * .8, -f.r); g.add(h); return g; },
-  log(f) { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(.95, 1.1, f.hw * 2 + 1.6, 9), [mLog, mCut, mCut]); m.rotation.z = Math.PI / 2; const b = new T.Mesh(new T.CylinderGeometry(.25, .35, 2.4, 6), mLog); b.position.set(1.2, 1.1, .5); b.rotation.z = -.5; g.add(m, b); g.userData.roll = m; for (const x of [-2.6, 0, 2.6]) { const h = halo('#fff', 4.6, .7); h.position.set(x, -.9, -1); g.add(h); } return g; },
-  crag() { const g = new T.Group(), m = new T.Mesh(rockG, mCrag); m.scale.set(2.3, 2.6, 2.6); m.position.z = -1; g.add(m); for (const [x, y, s] of [[0, 2, 5.5], [-1.9, .4, 4], [1.9, .4, 4]]) { const h = halo('#fff', s, .75); h.position.set(x, y, -.6); g.add(h); } return g; },
-  orb() { const g = new T.Group(); g.add(halo('#ffb52e', 6.5, .85, true), new T.Mesh(new T.IcosahedronGeometry(.95, 2), mOrb)); return g; },
+const make = { rock(f) { const g = new T.Group(), ic = season === 'winter', m = new T.Mesh(ic ? new T.ConeGeometry(.75, 3.4, 10).rotateX(Math.PI) : rockGs[f.id % 3], ic ? mIce : mRock); m.scale.setScalar(f.r * 1.12); g.add(m); g.userData.spin = !ic && m; const h = halo('#fff', f.r * 4.6, .8); h.position.set(0, -f.r * .8, -f.r); g.add(h); return g; },
+  log(f) { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(.95, 1.1, f.hw * 2 + 1.6, 18), [mLog, mCut, mCut]); m.rotation.z = Math.PI / 2; const b = new T.Mesh(new T.CylinderGeometry(.25, .35, 2.4, 6), mLog); b.position.set(1.2, 1.1, .5); b.rotation.z = -.5; g.add(m, b); g.userData.roll = m; for (const x of [-2.6, 0, 2.6]) { const h = halo('#fff', 4.6, .7); h.position.set(x, -.9, -1); g.add(h); } return g; },
+  crag() { const g = new T.Group(), m = new T.Mesh(rockGs[1], mCrag); m.scale.set(2.3, 2.6, 2.6); m.position.z = -1; g.add(m); for (const [x, y, s] of [[0, 2, 5.5], [-1.9, .4, 4], [1.9, .4, 4]]) { const h = halo('#fff', s, .75); h.position.set(x, y, -.6); g.add(h); } return g; },
+  orb() { const g = new T.Group(); g.add(halo('#ff9d1e', 5.2, .5, true), new T.Mesh(new T.IcosahedronGeometry(.95, 2), mOrb)); return g; },
   food() { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(.75, .75, 2.5, 14), mYuba), b = new T.Mesh(new T.CylinderGeometry(.79, .79, .5, 14), mBand); m.rotation.z = b.rotation.z = 1.1; g.add(halo('#ffffff', 5.5, .7), m, b); return g; } };
 const props = new Map(), dropProps = () => { props.forEach(o => scene.remove(o)); props.clear(); };
 
@@ -38,7 +43,9 @@ const set = (k, id, on) => { on ? held[k].add(id) : held[k].delete(id); inp[k] =
 const release = () => { for (const k in held) { held[k].clear(); set(k, 0, false); } };
 for (const [id, k] of [['bL', 'l'], ['bR', 'r'], ['bU', 'u']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* 任意 */ } set(k, e.pointerId, true); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, e => set(k, e.pointerId, false)); }
 const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', Space: 'u' };
-addEventListener('keydown', e => { const s = document.body.dataset.screen; if (s === 'play' && KEY[e.code]) { e.preventDefault(); set(KEY[e.code], e.code, true); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (s === 'play') pause(); else if (s === 'pause') resume(); } });
+addEventListener('keydown', e => { const s = document.body.dataset.screen; if (s === 'play' && KEY[e.code]) { e.preventDefault(); set(KEY[e.code], e.code, true); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (s === 'how') home(); if (s === 'play') pause(); else if (s === 'pause') resume(); } });
+/* キーボードの説明は、マウスのある端末(パソコン)だけに出す */
+if (!matchMedia('(hover: hover) and (pointer: fine)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) document.body.classList.add('touch');
 addEventListener('keyup', e => { if (KEY[e.code]) set(KEY[e.code], e.code, false); });
 addEventListener('contextmenu', e => e.preventDefault());
 
@@ -47,7 +54,7 @@ const STAGES = [0, 24, 46, 78]; // 滝壺・十二滝・柱状節理・落ち口
 let mode = 'title', G = null, mt = 0, stage = -1, sayT = 0, t = 0, shake = 0, bestY = store.get('height', 0), fallSpin = 0, hintT = 0, seed = 0;
 const say = (a, b, d = 2.6) => { const e = $('say'); e.textContent = ''; const h = document.createElement('b'); h.textContent = a; e.append(h, b || ''); e.classList.add('on'); sayT = d; };
 const showBest = () => { const b = store.get('time', null); $('bestT').textContent = b !== null ? `${tr('best')} ${fmt(b, 1)}` : bestY ? `${tr('high')} ${Math.floor(metres(bestY))}m` : ''; };
-const pick = s => { season = s; store.set('season', s); world.setSeason(s); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
+const pick = s => { season = s; store.set('season', s); world.setSeason(s); gl.shadowMap.needsUpdate = true; reflect(); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(b.dataset.s));
 const begin = () => {
   KG.audio.start(); KG.audio.music(true); dropProps(); release(); seed = (Math.random() * 1e9) | 0; G = KG.game = KGSim.create(KG.rng(seed)); mode = 'intro'; mt = 0; stage = -1; fallSpin = 0; hintT = 0; delete document.body.dataset.end; dragon.visible = false; koi.visible = true; koi.scale.setScalar(1); KG.cheer = .12; delete document.body.dataset.win; $('altB').style.bottom = bestY / H * 100 + '%'; screen('play'); document.activeElement && document.activeElement.blur(); from.copy(cam.position); fromL.copy(look); hud();
@@ -62,7 +69,7 @@ $('share').onclick = async () => {
 };
 const home = () => { mode = 'title'; G = null; dropProps(); dragon.visible = false; KG.audio.start(); KG.audio.music(false); KG.audio.height(.1); delete document.body.dataset.win; world.U.uSurge.value.w = 0; showBest(); screen('title'); };
 const pause = () => { if (mode !== 'play' && mode !== 'intro') return; release(); screen('pause'); KG.audio.pause(true); }, resume = () => { screen('play'); KG.audio.pause(false); last = performance.now(); };
-$('start').onclick = begin; $('again').onclick = begin; $('pauseB').onclick = pause; $('resume').onclick = resume; document.querySelectorAll('.home').forEach(b => b.onclick = home);
+$('start').onclick = begin; $('howGo').onclick = begin; $('howB').onclick = () => { screen('how'); $('how').scrollTop = 0; }; $('again').onclick = begin; $('pauseB').onclick = pause; $('resume').onclick = resume; document.querySelectorAll('.home').forEach(b => b.onclick = home);
 addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
 let muted = store.get('mute', false); const mute = m => { muted = m; store.set('mute', m); KG.audio.mute(m); $('mute').textContent = tr(m ? 'off' : 'on'); }; $('mute').onclick = () => mute(!muted); mute(muted);
 
@@ -70,7 +77,7 @@ let muted = store.get('mute', false); const mute = m => { muted = m; store.set('
 function setLang(l) {
   if (!LANGS[l]) l = 'en'; KGI18n.lang = l; const rtl = l === 'ar' || l === 'ur', d = document.documentElement; d.lang = l; $('lang').value = l; document.title = tr('title');
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t); });
-  document.querySelectorAll('.menu, .card > div, #say, .st label').forEach(e => { e.dir = rtl ? 'rtl' : 'ltr'; });
+  document.querySelectorAll('.menu, .sheet, .card > div, #say, .st label').forEach(e => { e.dir = rtl ? 'rtl' : 'ltr'; });
   const h = $('h1'), parts = l === 'ja' ? ['鯉の', '華厳の滝登り'] : [tr('title')]; h.className = l === 'ja' || l === 'zh-Hant' ? 'v' : ''; h.dir = rtl ? 'rtl' : 'ltr'; h.replaceChildren(...parts.map(x => { const s = document.createElement('span'); s.textContent = x; return s; }));
   $('intro').replaceChildren(...tr('intro').split('*').map((x, i) => { if (!(i % 2)) return x; const b = document.createElement('b'); b.textContent = x; return b; }));
   mute(muted); showBest(); fit();
@@ -134,7 +141,7 @@ function frame(dt) {
     koi.rotation.set(-.12 + clamp(G.vy, -20, 16) * .008 - fallSpin * .5, clamp(G.vx, -12, 12) * .045 + (G.stun ? Math.sin(t * 28) * .5 : 0) + fallSpin * Math.sin(t * 5) * .9, -clamp(G.vx, -12, 12) * .042 + fallSpin * Math.sin(t * 3.1) * 1.1 + Math.sin(t * 1.3) * .05 + Math.sin(t * 33) * jit * .5);
     koi.swim(dt, { effort: G.up ? .45 + .55 * Math.min(1, G.hold / 2) : inC ? 0 : G.tired ? 0 : .2, tired: G.tired, turn: clamp(G.vx / 11, -1, 1), thrash: wild ? .5 : 0 });
     koi.children[0].material.emissiveIntensity = G.inv > 0 && Math.sin(t * 34) > 0 ? .75 : .16;
-    if (Math.random() < dt * (inC && !G.up ? 7 : 34)) puff(1 + (G.up ? 2 : 0), G.x + (Math.random() - .5) * 1.4, G.y + (Math.random() < .5 ? 2.2 : -2.6), p.z, G.vx * .3, 4, 5, 5, .7);
+    if (Math.random() < dt * (inC && !G.up ? 7 : 34)) puff(1 + (G.up ? 2 : 0), G.x + (Math.random() - .5) * 1.4, G.y + (Math.random() < .5 ? 2.2 : -2.6), p.z, G.vx * .3, 4, 5, 5, .45);
     const S = world.U.uSurge.value; if (G.surge) { S.set(G.surge.x, G.surge.lo, G.surge.hi, 1); if (G.surge.lo < G.y + 60 && G.surge.lo > G.y - 25) puff(3, G.surge.x + (Math.random() - .5) * 6, G.surge.lo + 2, fallZ(G.surge.lo) + 2, 0, -12, 6, 9, 2); } else S.w = 0;
     world.U.uKoi.value.set(p.x, p.y, inC ? .75 : 1); KG.birdY = G.y + 12; KG.audio.height(G.y / H); sync(dt); hud();
     camPlay(G.x, G.y); blend = 1 - Math.exp(-dt * 7); f += G.up ? Math.min(1, G.hold / 2) * 7 : 0;
@@ -147,10 +154,10 @@ function frame(dt) {
   }
   cam.position.lerp(pos, blend); look.lerp(aim, blend); fov += (f - fov) * Math.min(1, dt * 4); if (mode === 'intro') fov = f; if (cam.fov !== fov) { cam.fov = fov; } cam.updateProjectionMatrix();
   shake = Math.max(0, shake - dt * 2.6); cam.lookAt(look.x + Math.sin(t * 61) * shake * .7, look.y + Math.sin(t * 53) * shake * .7, look.z);
-  sprayStep(dt); world.update(t, cam); gl.render(scene, cam);
+  sprayStep(dt); world.update(t, cam); if (!KG.skip) gl.render(scene, cam);
 }
 let last = performance.now(), acc = 0, slow = 0;
 const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.body.dataset.screen === 'pause') return; if (KG.manual) return; slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > 50 && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
-KG.frame = frame; setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); requestAnimationFrame(loop);
+KG.gl = gl; KG.frame = frame; setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); requestAnimationFrame(loop);
 }
 }
