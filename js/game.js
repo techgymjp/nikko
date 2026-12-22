@@ -1,0 +1,156 @@
+/* 画面・カメラ・入力・進行。ルールは sim.js */
+{
+const T = THREE, { H, fallZ, clamp, lerp, smooth } = KG, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k, d) { try { const v = localStorage.getItem('kegon.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kegon.' + k, JSON.stringify(v)); } catch (e) { /* 保存できなくても続行 */ } } };
+const { t: tr, LANGS, time: fmt } = KGI18n;
+const metres = y => clamp(y / 3, 0, 97);
+const screen = s => { document.body.dataset.screen = s; };
+let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
+if (gl) {
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .5, 6000), world = KG.createWorld(scene), koi = KG.createKoi(), dragon = KG.createDragon(); scene.add(koi, dragon);
+let px = Math.min(devicePixelRatio || 1, 2), season = store.get('season', 'autumn'); if (!KG.SEASONS[season]) season = 'autumn';
+const size = () => { const w = innerWidth, h = innerHeight; gl.setPixelRatio(px); gl.setSize(w, h, false); cam.aspect = w / h; KG.portrait = w < h; KG.uPx.value = h * px * .95; };
+addEventListener('resize', size); size();
+
+/* 小道具 */
+const rockG = (() => { const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .8 + .38 * KG.hash(Math.round(p.getX(i) * 40), Math.round(p.getY(i) * 40 + p.getZ(i) * 90)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); return g; })();
+const lam = (c, e) => new T.MeshPhongMaterial({ color: c, flatShading: true, emissive: e || '#000', shininess: 60, specular: '#667' });
+const mRock = lam('#544a45'), mCrag = lam('#3f4a42'), mIce = lam('#d4eefa', '#3b6a80'), mLog = lam('#6d4527'), mCut = lam('#d6ab72'), mOrb = lam('#ffc83a', '#a35a00'), mYuba = lam('#fff0c2', '#6b5a32'), mBand = lam('#3f7a45', '#1c3a20');
+const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const halo = (c, s, o, add) => { const m = new T.Sprite(new T.SpriteMaterial({ map: sprite, color: c, opacity: o, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.scale.set(s, s, 1); m.renderOrder = 3; return m; };
+const make = { rock(f) { const g = new T.Group(), ic = season === 'winter', m = new T.Mesh(ic ? new T.ConeGeometry(.75, 3.4, 6).rotateX(Math.PI) : rockG, ic ? mIce : mRock); m.scale.setScalar(f.r * 1.12); g.add(m); g.userData.spin = !ic && m; const h = halo('#fff', f.r * 4.6, .8); h.position.set(0, -f.r * .8, -f.r); g.add(h); return g; },
+  log(f) { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(.95, 1.1, f.hw * 2 + 1.6, 9), [mLog, mCut, mCut]); m.rotation.z = Math.PI / 2; const b = new T.Mesh(new T.CylinderGeometry(.25, .35, 2.4, 6), mLog); b.position.set(1.2, 1.1, .5); b.rotation.z = -.5; g.add(m, b); g.userData.roll = m; for (const x of [-2.6, 0, 2.6]) { const h = halo('#fff', 4.6, .7); h.position.set(x, -.9, -1); g.add(h); } return g; },
+  crag() { const g = new T.Group(), m = new T.Mesh(rockG, mCrag); m.scale.set(2.3, 2.6, 2.6); m.position.z = -1; g.add(m); for (const [x, y, s] of [[0, 2, 5.5], [-1.9, .4, 4], [1.9, .4, 4]]) { const h = halo('#fff', s, .75); h.position.set(x, y, -.6); g.add(h); } return g; },
+  orb() { const g = new T.Group(); g.add(halo('#ffb52e', 6.5, .85, true), new T.Mesh(new T.IcosahedronGeometry(.95, 2), mOrb)); return g; },
+  food() { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(.75, .75, 2.5, 14), mYuba), b = new T.Mesh(new T.CylinderGeometry(.79, .79, .5, 14), mBand); m.rotation.z = b.rotation.z = 1.1; g.add(halo('#ffffff', 5.5, .7), m, b); return g; } };
+const props = new Map(), dropProps = () => { props.forEach(o => scene.remove(o)); props.clear(); };
+
+/* しぶき */
+const NP = 420, sp = { p: new Float32Array(NP * 3), a: new Float32Array(NP * 2), v: new Float32Array(NP * 3), l: new Float32Array(NP), i: 0 }, sg = new T.BufferGeometry();
+sg.setAttribute('position', new T.BufferAttribute(sp.p, 3)); sg.setAttribute('aA', new T.BufferAttribute(sp.a, 2));
+const spray = new T.Points(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uPx: KG.uPx, map: { value: sprite } }, vertexShader: `attribute vec2 aA;uniform float uPx;varying float vA;void main(){vA=aA.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=aA.x*uPx/-m.z;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D map;varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,texture2D(map,gl_PointCoord).a*vA);}` })); spray.frustumCulled = false; spray.renderOrder = 4; scene.add(spray);
+const puff = (n, x, y, z, vx, vy, vz, s, sz) => { for (let k = 0; k < n; k++) { const i = sp.i = (sp.i + 1) % NP, r = () => (Math.random() - .5) * 2 * s; sp.p.set([x + r() * .06, y + r() * .06, z], i * 3); sp.v.set([vx + r(), vy + r(), vz + Math.random() * s], i * 3); sp.l[i] = 1; sp.a[i * 2] = sz * (.5 + Math.random()); } };
+const sprayStep = dt => { for (let i = 0; i < NP; i++) { if (sp.l[i] <= 0) { sp.a[i * 2 + 1] = 0; continue; } sp.l[i] -= dt * 1.5; sp.v[i * 3 + 1] -= 32 * dt; for (let k = 0; k < 3; k++) sp.p[i * 3 + k] += sp.v[i * 3 + k] * dt; sp.a[i * 2 + 1] = Math.max(0, sp.l[i]) * .75; } sg.attributes.position.needsUpdate = sg.attributes.aA.needsUpdate = true; };
+
+/* 入力:左・右・上がる の3つだけ */
+const inp = { l: false, r: false, u: false }, held = { l: new Set(), r: new Set(), u: new Set() };
+const set = (k, id, on) => { on ? held[k].add(id) : held[k].delete(id); inp[k] = held[k].size > 0; $({ l: 'bL', r: 'bR', u: 'bU' }[k]).classList.toggle('on', inp[k]); };
+const release = () => { for (const k in held) { held[k].clear(); set(k, 0, false); } };
+for (const [id, k] of [['bL', 'l'], ['bR', 'r'], ['bU', 'u']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* 任意 */ } set(k, e.pointerId, true); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, e => set(k, e.pointerId, false)); }
+const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', Space: 'u' };
+addEventListener('keydown', e => { const s = document.body.dataset.screen; if (s === 'play' && KEY[e.code]) { e.preventDefault(); set(KEY[e.code], e.code, true); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (s === 'play') pause(); else if (s === 'pause') resume(); } });
+addEventListener('keyup', e => { if (KEY[e.code]) set(KEY[e.code], e.code, false); });
+addEventListener('contextmenu', e => e.preventDefault());
+
+/* 進行 */
+const STAGES = [0, 24, 46, 78]; // 滝壺・十二滝・柱状節理・落ち口が始まる高さ(m)
+let mode = 'title', G = null, mt = 0, stage = -1, sayT = 0, t = 0, shake = 0, bestY = store.get('height', 0), fallSpin = 0, hintT = 0, seed = 0;
+const say = (a, b, d = 2.6) => { const e = $('say'); e.textContent = ''; const h = document.createElement('b'); h.textContent = a; e.append(h, b || ''); e.classList.add('on'); sayT = d; };
+const showBest = () => { const b = store.get('time', null); $('bestT').textContent = b !== null ? `${tr('best')} ${fmt(b, 1)}` : bestY ? `${tr('high')} ${Math.floor(metres(bestY))}m` : ''; };
+const pick = s => { season = s; store.set('season', s); world.setSeason(s); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(b.dataset.s));
+const begin = () => {
+  KG.audio.start(); KG.audio.music(true); dropProps(); release(); seed = (Math.random() * 1e9) | 0; G = KG.game = KGSim.create(KG.rng(seed)); mode = 'intro'; mt = 0; stage = -1; fallSpin = 0; hintT = 0; delete document.body.dataset.end; dragon.visible = false; koi.visible = true; koi.scale.setScalar(1); KG.cheer = .12; delete document.body.dataset.win; $('altB').style.bottom = bestY / H * 100 + '%'; screen('play'); document.activeElement && document.activeElement.blur(); from.copy(cam.position); fromL.copy(look); hud();
+};
+/* シェア:端末の共有メニュー、なければ文面をコピー */
+let shareText = ''; const TAGS = ' #KegonFalls #華厳の滝 #日光';
+const shareUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://techgymjp.github.io/nikko/';
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* 下で表示 */ } a.remove(); return ok; } };
+$('share').onclick = async () => {
+  if (navigator.share) { try { await navigator.share({ title: tr('title'), text: shareText, url: shareUrl() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  $('share').textContent = await copy(shareText + '\n' + shareUrl()) ? tr('copied') : tr('noShare');
+};
+const home = () => { mode = 'title'; G = null; dropProps(); dragon.visible = false; KG.audio.start(); KG.audio.music(false); KG.audio.height(.1); delete document.body.dataset.win; world.U.uSurge.value.w = 0; showBest(); screen('title'); };
+const pause = () => { if (mode !== 'play' && mode !== 'intro') return; release(); screen('pause'); KG.audio.pause(true); }, resume = () => { screen('play'); KG.audio.pause(false); last = performance.now(); };
+$('start').onclick = begin; $('again').onclick = begin; $('pauseB').onclick = pause; $('resume').onclick = resume; document.querySelectorAll('.home').forEach(b => b.onclick = home);
+addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+let muted = store.get('mute', false); const mute = m => { muted = m; store.set('mute', m); KG.audio.mute(m); $('mute').textContent = tr(m ? 'off' : 'on'); }; $('mute').onclick = () => mute(!muted); mute(muted);
+
+/* 言語の切り替え。長い語はボタンに収まるまで字を縮める */
+function setLang(l) {
+  if (!LANGS[l]) l = 'en'; KGI18n.lang = l; const rtl = l === 'ar' || l === 'ur', d = document.documentElement; d.lang = l; $('lang').value = l; document.title = tr('title');
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t); });
+  document.querySelectorAll('.menu, .card > div, #say, .st label').forEach(e => { e.dir = rtl ? 'rtl' : 'ltr'; });
+  const h = $('h1'), parts = l === 'ja' ? ['鯉の', '華厳の滝登り'] : [tr('title')]; h.className = l === 'ja' || l === 'zh-Hant' ? 'v' : ''; h.dir = rtl ? 'rtl' : 'ltr'; h.replaceChildren(...parts.map(x => { const s = document.createElement('span'); s.textContent = x; return s; }));
+  $('intro').replaceChildren(...tr('intro').split('*').map((x, i) => { if (!(i % 2)) return x; const b = document.createElement('b'); b.textContent = x; return b; }));
+  mute(muted); showBest(); fit();
+}
+function fit() { for (const id of ['bL', 'bR', 'bU']) { const b = $(id), w = b.clientWidth || (id === 'bU' ? Math.min(132, Math.max(100, innerWidth * .28)) : Math.min(104, Math.max(76, innerWidth * .21))), g = cvs.getContext('2d'); let s = 24; for (; s > 11; s--) { g.font = `700 ${s}px ${getComputedStyle(b).fontFamily}`; if (g.measureText(b.textContent).width < w - 20) break; } b.style.fontSize = s + 'px'; } }
+const cvs = document.createElement('canvas'); addEventListener('resize', fit);
+$('lang').append(...Object.keys(LANGS).map(l => new Option(LANGS[l].name, l))); $('lang').onchange = e => { store.set('lang', e.target.value); setLang(e.target.value); e.target.blur(); };
+
+function finish(win) {
+  const h = Math.floor(metres(G.best)), up = G.best > bestY; if (win) G.best = H; if (up) { bestY = G.best; store.set('height', bestY); }
+  release(); KG.audio.music(false); mt = 0; document.body.dataset.end = 1; $('say').classList.remove('on');
+  $('share').textContent = tr('share');
+  if (win) {
+    const old = store.get('time', null), rec = old === null || G.t < old; if (rec) store.set('time', G.t);
+    mode = 'win'; G.y = H; hud(); KG.cheer = 2; dragon.setKind(G.orbs >= 10 ? 'gold' : G.orbs >= 5 ? 'red' : 'blue'); KG.audio.win(); $('flash').style.opacity = calm ? .4 : 1;
+    $('rT').textContent = tr(G.orbs >= 10 ? 'gold' : G.orbs >= 5 ? 'red' : 'blue');
+    $('rB').textContent = fmt(G.t, 1); shareText = `【${tr('title')}】 ` + tr('shWin', { t: fmt(G.t, 1), o: G.orbs }) + TAGS; $('rS').textContent = (rec ? tr('rec') : `${tr('best')} ${fmt(old, 1)}`) + ` / ${tr('orbs')} ${G.orbs}/10`;
+  } else {
+    mode = 'lose'; KG.audio.lose(); puff(110, G.x, 2, fallZ(0) + 3, 0, 20, 4, 13, 1.9);
+    $('rT').textContent = tr('fell'); $('rB').textContent = h + 'm'; shareText = `【${tr('title')}】 ` + tr('shLose', { n: h }) + TAGS; $('rS').textContent = tr('remain', { n: 97 - h }) + ` / ${tr('high')} ${Math.floor(metres(bestY))}m`;
+  }
+}
+function hud() {
+  $('time').textContent = fmt(G.t); $('orbs').textContent = G.orbs; $('st').style.width = G.st + '%'; const c = $('hud').classList; c.toggle('low', G.st < 28); c.toggle('tired', G.tired);
+  $('alt').textContent = Math.floor(metres(G.y)) + 'm'; $('altK').style.bottom = $('alt').style.bottom = clamp(G.y / H, 0, 1) * 100 + '%';
+}
+function sync(dt) {
+  const seen = new Set();
+  for (const o of [...G.items, ...G.foes]) {
+    if (o.got || o.y > G.y + 100 || o.y < G.y - 45) continue; seen.add(o.id); let m = props.get(o.id); if (!m) { m = make[o.kind](o); props.set(o.id, m); scene.add(m); }
+    m.position.set(o.x, o.y, fallZ(o.y) + (o.kind === 'crag' ? 1.4 : 1.9)); if (m.userData.spin) { m.userData.spin.rotation.x += dt * 4; m.userData.spin.rotation.z += dt * o.sp; } if (m.userData.roll) m.userData.roll.rotation.x += dt * 5; if (o.kind === 'food') { m.rotation.y = t * 1.6; m.position.y += Math.sin(t * 2 + o.id) * .3; }
+    if (o.kind === 'crag' && Math.random() < dt * 12) puff(1, o.x, o.y + 2, m.position.z + 1, 0, 8, 4, 8, .8);
+  }
+  props.forEach((m, id) => { if (!seen.has(id)) { scene.remove(m); props.delete(id); } });
+}
+
+/* カメラ */
+const from = new T.Vector3(), fromL = new T.Vector3(), look = new T.Vector3(0, 200, 0), pos = new T.Vector3(), aim = new T.Vector3(); let fov = 50;
+const camPlay = (x, y) => { const p = KG.portrait; pos.set(x * .72, Math.max(3.5, y - (p ? 13 : 11.5)), fallZ(y) + (p ? 21 : 18.5)); aim.set(x * .8, Math.max(9, y + (p ? 8 : 8.5)), fallZ(y + 8) - 1); };
+const camTitle = () => { const a = calm ? 0 : Math.sin(t * .1) * 34; if (KG.portrait) { pos.set(10 + a, 400, 600); aim.set(0, 128, 0); } else { pos.set(30 + a, 366, 470); aim.set(26, 212, 0); } };
+
+function frame(dt) {
+  t += dt; mt += dt; let blend = 1, f = KG.portrait ? 66 : 56;
+  if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on');
+  const fl = $('flash'); if (+fl.style.opacity > 0) fl.style.opacity = Math.max(0, fl.style.opacity - dt * .8);
+  if (mode === 'title') { camTitle(); blend = Math.min(1, dt * 3); f = KG.portrait ? 62 : 50; koi.visible = false; KG.birdY = 180; world.U.uKoi.value.z = 0; }
+  else if (mode === 'intro') {
+    const D = calm ? .6 : 2.8, k = smooth(0, D, mt), j = smooth(D - .9, D, mt); koi.position.set(0, lerp(-6, G.y, j), fallZ(G.y) + 1.4 + (1 - j) * 6); koi.rotation.set(-.35 * (1 - j), 0, 0); koi.swim(dt, { effort: .9, tired: false, turn: 0 }); if (j > 0 && j < .5) puff(5, 0, 1, 14, 0, 16, 5, 10, 1.4);
+    camPlay(0, G.y); pos.lerpVectors(from, pos, k); aim.lerpVectors(fromL, aim, k); pos.y = Math.max(pos.y, 3.5); f = lerp(50, f, k); if (mt >= D) { mode = 'play'; mt = 0; }
+  } else if (mode === 'play') {
+    acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 6) { G.step(inp, 1 / 60); acc -= 1 / 60; } if (n >= 6) acc = 0;
+    for (const e of G.ev.splice(0)) { const z = fallZ(G.y) + 2;
+      if (e === 'hit') { KG.audio.hit(); shake = calm ? 0 : 1; puff(36, G.x, G.y + 1, z, 0, 9, 7, 13, 1.1); } else if (e === 'orb') { KG.audio.orb(G.orbs); puff(14, G.x, G.y + 2, z, 0, 8, 4, 8, .7); } else if (e === 'food') { KG.audio.food(); puff(10, G.x, G.y + 2, z, 0, 8, 4, 6, .7); }
+      else if (e === 'tired') { say(tr('tired'), tr(G.lift >= 1 ? 'tiredIn' : 'tiredOut'), 2.4); KG.audio.surge(); } else if (e === 'surge') { say(tr('surge'), tr('surgeB'), 2.2); KG.audio.surge(); } }
+    const m = metres(G.y); for (let i = STAGES.length - 1; i > stage; i--) if (m >= STAGES[i]) { stage = i; say(tr('s' + i), tr('s' + i + 'b'), 3.4); break; }
+    if (G.lift < .3 && !G.tired) { hintT += dt; } else hintT = 0;
+    const p = koi.position, wild = G.stun > 0 || G.tired && G.lift < 1; const inC = G.lift >= 1;
+    fallSpin += ((G.tired && !inC ? 1 : 0) - fallSpin) * Math.min(1, dt * 2.5);
+    /* 気流の外では流れに押されて体が小刻みに揺れ、中では静かに漂う。これが見えない気流の手がかり */
+    const jit = inC || calm ? 0 : .13 * (1 - G.lift); p.set(G.x + Math.sin(t * 41) * jit, G.y + Math.sin(t * 2.1) * .22 * (inC ? 1 : 0), fallZ(G.y) + 1.4 + fallSpin * 2 + (inC ? Math.sin(t * 1.6) * .15 : 0));
+    koi.rotation.set(-.12 + clamp(G.vy, -20, 16) * .008 - fallSpin * .5, clamp(G.vx, -12, 12) * .045 + (G.stun ? Math.sin(t * 28) * .5 : 0) + fallSpin * Math.sin(t * 5) * .9, -clamp(G.vx, -12, 12) * .042 + fallSpin * Math.sin(t * 3.1) * 1.1 + Math.sin(t * 1.3) * .05 + Math.sin(t * 33) * jit * .5);
+    koi.swim(dt, { effort: G.up ? .45 + .55 * Math.min(1, G.hold / 2) : inC ? 0 : G.tired ? 0 : .2, tired: G.tired, turn: clamp(G.vx / 11, -1, 1), thrash: wild ? .5 : 0 });
+    koi.children[0].material.emissiveIntensity = G.inv > 0 && Math.sin(t * 34) > 0 ? .75 : .16;
+    if (Math.random() < dt * (inC && !G.up ? 7 : 34)) puff(1 + (G.up ? 2 : 0), G.x + (Math.random() - .5) * 1.4, G.y + (Math.random() < .5 ? 2.2 : -2.6), p.z, G.vx * .3, 4, 5, 5, .7);
+    const S = world.U.uSurge.value; if (G.surge) { S.set(G.surge.x, G.surge.lo, G.surge.hi, 1); if (G.surge.lo < G.y + 60 && G.surge.lo > G.y - 25) puff(3, G.surge.x + (Math.random() - .5) * 6, G.surge.lo + 2, fallZ(G.surge.lo) + 2, 0, -12, 6, 9, 2); } else S.w = 0;
+    world.U.uKoi.value.set(p.x, p.y, inC ? .75 : 1); KG.birdY = G.y + 12; KG.audio.height(G.y / H); sync(dt); hud();
+    camPlay(G.x, G.y); blend = 1 - Math.exp(-dt * 7); f += G.up ? Math.min(1, G.hold / 2) * 7 : 0;
+    if (G.state !== 'play') finish(G.state === 'win');
+  } else if (mode === 'lose') { koi.position.y = -3 * Math.min(1, mt * 2); koi.visible = mt < .5; world.U.uKoi.value.z = 0; pos.set(G.x * .4, 9, 62); aim.set(0, 26, 0); blend = 1 - Math.exp(-dt * 2.2); if (mt > 1.5 && document.body.dataset.screen === 'play') { screen('result'); $('again').focus(); } }
+  else if (mode === 'win') {
+    if (props.size) dropProps(); world.U.uKoi.value.z = 0; world.U.uSurge.value.w = 0; const a = mt - .9;
+    if (a < 0) { const k = mt / .9; koi.position.set(G.x * (1 - k), lerp(H, H + 38, 1 - (1 - k) * (1 - k)), lerp(4, -16, k)); koi.rotation.set(-.3, k * 9, 0); koi.scale.setScalar(1 + k); koi.swim(dt, { effort: 1, turn: 0 }); puff(5, koi.position.x, koi.position.y - 3, koi.position.z, 0, -4, 3, 8, 1.4); } else { if (!dragon.visible) { dragon.visible = true; koi.visible = false; fl.style.opacity = calm ? .3 : .95; } dragon.fly(a); }
+    pos.set(-8 + Math.sin(mt * .13) * 10, H + 40, KG.portrait ? 122 : 84); aim.set(12, H + (KG.portrait ? 34 : 46), -120); blend = 1 - Math.exp(-dt * 1.8); f = KG.portrait ? 72 : 60; if (mt > 4.2 && document.body.dataset.screen === 'play') { document.body.dataset.win = 1; screen('result'); $('again').focus(); }
+  }
+  cam.position.lerp(pos, blend); look.lerp(aim, blend); fov += (f - fov) * Math.min(1, dt * 4); if (mode === 'intro') fov = f; if (cam.fov !== fov) { cam.fov = fov; } cam.updateProjectionMatrix();
+  shake = Math.max(0, shake - dt * 2.6); cam.lookAt(look.x + Math.sin(t * 61) * shake * .7, look.y + Math.sin(t * 53) * shake * .7, look.z);
+  sprayStep(dt); world.update(t, cam); gl.render(scene, cam);
+}
+let last = performance.now(), acc = 0, slow = 0;
+const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.body.dataset.screen === 'pause') return; if (KG.manual) return; slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > 50 && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
+KG.frame = frame; setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); requestAnimationFrame(loop);
+}
+}

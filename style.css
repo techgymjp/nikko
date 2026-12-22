@@ -1,0 +1,51 @@
+:root { --shu: #c8321f; --ink: #14242b; --paper: #fdfaf3; --water: #1c5568; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #9fc3d2; color: #fff; font: 500 16px/1.7 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+section { position: fixed; inset: 0; display: none; }
+body[data-screen=title] #title, body[data-screen=play] #hud, body[data-screen=pause] #hud, body[data-screen=pause] #pause, body[data-screen=result] #result, body[data-screen=err] #err { display: block; }
+h1, h2, .big { font-family: "Yuji Boku", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 400; margin: 0; }
+button { font: inherit; font-weight: 700; color: inherit; border: 0; cursor: pointer; min-height: 48px; touch-action: none; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.go { background: var(--shu); color: #fff; font-size: 20px; padding: 12px 40px; border-radius: 6px; }
+.go:hover { background: #dc4029; }
+
+#title h1 { position: absolute; top: max(5vh, env(safe-area-inset-top)); right: max(6vw, 20px); max-width: min(560px, 80vw); text-align: end; font-size: clamp(36px, 7vw, 68px); line-height: 1.15; text-shadow: 0 2px 22px #0d2a38b0, 0 1px 3px #0d2a3890; }
+#title h1.v { writing-mode: vertical-rl; max-width: none; text-align: start; font-size: clamp(44px, 11.4vh, 104px); line-height: 1.12; }
+#title h1 span { display: block; } #title h1.v span:first-child:not(:last-child) { font-size: .62em; }
+:lang(ur) h1, :lang(ur) h2, :lang(ur) #say b { line-height: 1.8; }
+#lang { font: inherit; font-size: 16px; color: var(--ink); background: #e6ecec; border: 0; border-radius: 6px; min-height: 44px; width: 100%; padding: 0 12px; margin-bottom: 12px; touch-action: auto; }
+.time u { text-decoration: none; }
+.menu { max-height: 92vh; overflow: auto; position: absolute; left: max(5vw, 20px); bottom: max(5vh, calc(env(safe-area-inset-bottom) + 16px)); width: min(430px, calc(100vw - 40px)); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 22px 24px; }
+.menu p { margin: 0 0 14px; } .menu b { color: var(--shu); }
+.menu .go { width: 100%; } .menu .best { margin: 10px 0 0; font-size: 14px; text-align: center; } .best:empty { display: none; }
+.seasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.seasons button { background: #e6ecec; border-radius: 6px; color: var(--ink); } .seasons [aria-pressed=true] { background: var(--water); color: #fff; }
+
+#hud { pointer-events: none; } #hud button { pointer-events: auto; }
+.top { position: absolute; left: max(18px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); width: min(320px, 58vw); text-shadow: 0 1px 6px #0b2029; }
+.time { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; } .time b { font-size: 30px; line-height: 1.2; font-variant-numeric: tabular-nums; } .time i { font-style: normal; }
+.st label { font-size: 14px; } .bar { height: 16px; background: #0c2530b0; border: 2px solid #fff; border-radius: 9px; overflow: hidden; } .bar i { display: block; height: 100%; width: 100%; background: #f6f3e6; } .low .bar i { background: #ff5a3c; } .tired .bar { animation: bl .4s steps(2) infinite; }
+@keyframes bl { 50% { border-color: #ff5a3c; } }
+.alt { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 78px; height: min(46vh, 420px); width: 74px; text-align: right; text-shadow: 0 1px 6px #0b2029; }
+.track { position: absolute; right: 6px; top: 0; bottom: 0; width: 8px; background: linear-gradient(#fff, #ffffff70); border-radius: 4px; box-shadow: 0 0 0 1px #0c253080; }
+.mark { position: absolute; right: -4px; width: 16px; height: 16px; margin-bottom: -8px; border-radius: 50%; background: var(--shu); border: 2px solid #fff; bottom: 0; } .bestm { background: none; border: 0; height: 2px; border-radius: 0; background: var(--shu); margin: 0; }
+#alt { position: absolute; right: 26px; bottom: 0; font-size: 22px; line-height: 1; transform: translateY(50%); font-variant-numeric: tabular-nums; }
+#say { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); width: min(560px, 74vw); text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 1px 10px #0b2029, 0 0 3px #0b2029; } #say.on { opacity: 1; }
+#say b { display: block; font: 400 clamp(28px, 5.5vh, 46px)/1.3 "Yuji Boku", serif; }
+.sys { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 6px; } .sys button { min-height: 44px; padding: 0 12px; background: #0c2530a0; border-radius: 6px; font-size: 14px; }
+.pad { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px)); display: flex; gap: 12px; }
+.pad button, #bU { width: clamp(76px, 21vw, 104px); height: clamp(76px, 21vw, 104px); border-radius: 50%; background: #0c2530a6; border: 3px solid #fff; font-size: 24px; }
+#bU { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px)); width: clamp(100px, 28vw, 132px); height: clamp(100px, 28vw, 132px); background: var(--shu); }
+.pad .on { background: #fff; color: var(--ink); } #bU.on { background: #fff; color: var(--shu); }
+
+.card > div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 36px)); max-height: 94vh; overflow: auto; background: var(--paper); color: var(--ink); border-radius: 10px; padding: 26px 28px; text-align: center; }
+.card h2 { font-size: 34px; line-height: 1.3; color: var(--shu); } .card .big { font-family: inherit; font-weight: 700; font-variant-numeric: tabular-nums; font-size: clamp(44px, 12vw, 62px); line-height: 1.25; } .card p { margin: 8px 0 16px; } .card button { width: 100%; } #share { background: var(--water); color: #fff; border-radius: 6px; margin-top: 8px; padding: 8px; }
+.card .home { background: none; margin-top: 6px; color: var(--water); }
+body[data-win] #result > div { top: auto; bottom: 3vh; transform: translateX(-50%); padding: 18px 26px; }
+@media (max-width: 600px) { .menu { padding: 16px 18px; font-size: 15px; } #title h1 { font-size: 36px; right: 18px; } #title h1.v { font-size: clamp(36px, 6.4vh, 58px); } .menu p { line-height: 1.55; } }
+@media (max-height: 480px) { .menu { padding: 12px 18px; font-size: 14px; bottom: 8px; } .menu p { margin-bottom: 8px; line-height: 1.5; } .alt { height: 34vh; top: 66px; } .pad button { width: 76px; height: 76px; } #bU { width: 96px; height: 96px; } #title h1, #title h1.v { font-size: 38px; max-width: 40vw; } #lang { min-height: 40px; margin-bottom: 6px; } }
+body[data-end] .pad, body[data-end] #bU, body[data-end] #pauseB { display: none; }
+@media (prefers-reduced-motion: reduce) { .tired .bar { animation: none; } #say { transition: none; } }
+@media (max-width: 600px) { .top { top: calc(max(12px, env(safe-area-inset-top)) + 50px); width: 62vw; } .time b { font-size: 26px; } .alt { top: 84px; } #say { top: 24%; } }
