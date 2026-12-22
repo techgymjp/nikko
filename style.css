@@ -100,3 +100,9 @@ body.wait #start, body.wait #howGo { opacity: .6; }
 body:not([data-dive]) #say { width: min(560px, 100vw - 250px); }
 @media (max-width: 600px) { #alt { font-size: 18px; }  body:not([data-dive]) #say b { font-size: clamp(24px, min(5.5vh, 8.8vw), 46px); } .sink #alt { padding: 4px 6px; } body:not([data-dive]) #say { left: calc(50% - 50px); width: calc(100vw - 128px); } #pop { left: calc(50% - 50px); } }
 @media (max-height: 480px) { .card > div { padding-top: 10px; padding-bottom: 8px; } .card h2 { font-size: 27px; } .card .big { font-size: 42px; line-height: 1.15; } .card p { margin: 4px 0 8px; } .card button { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } }
+
+/* Google Play への案内(Web 版だけ) */
+#storeLink { display: block; width: fit-content; max-width: 100%; margin: 10px auto 0; padding: 7px 16px; border-radius: 6px; background: #0c2530a6; color: #fff; font-size: 14px; line-height: 1.4; text-align: center; text-decoration: none; touch-action: auto; } #storeLink[hidden] { display: none; }
+@media (max-height: 480px) { #storeLink { margin-top: 5px; padding: 4px 12px; font-size: 13px; } }
+@media (max-height: 480px) and (max-width: 600px) { #title h1:not(.v) { left: auto; right: 18px; top: 14px; max-width: 48vw; text-align: end; font-size: 24px; line-height: 1.3; } }
+@media (max-height: 340px) and (max-width: 600px) { #title h1:not(.v) { font-size: 20px; } }

@@ -232,6 +232,8 @@ const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 10
 KG.gl = gl; KG.frame = frame; // @web-only
  setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); screen('title');
 $('ver').textContent = window.APP_VERSION || ''; $('adSet').onclick = () => Ads.showPrivacyOptions(); Ads.initDone.then(() => { $('adSet').hidden = !Ads.privacyOptionsRequired; });
+/* Google Play への案内はブラウザで遊ぶ人だけに出す(アプリ用のビルドでは要素ごと取り除く) */
+if ($('storeLink') && !Ads.native && !document.referrer.startsWith('android-app://jp.techgym.nikko')) $('storeLink').hidden = false;
 requestAnimationFrame(loop);
 }
 }

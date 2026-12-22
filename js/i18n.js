@@ -1,6 +1,6 @@
 /* 20言語の文言。並びは KEYS の順(1行1項目)。{t}=タイム {n}=高さ・残り {o}=宝珠 */
 {
-const KEYS = 'title intro spring autumn winter start best high stamina orbs on off rest left right up s0 s0b s1 s1b s2 s2b s3 s3b tired tiredIn tiredOut surge surgeB pauseT resume home gold red blue rec fell remain again share copied noShare shWin shLose err how hUp hRest hOut hAvoid hOrb hKey privacy adSet rvQ rvB rvGo rvN rvFail rvC'.split(' ');
+const KEYS = 'title intro spring autumn winter start best high stamina orbs on off rest left right up s0 s0b s1 s1b s2 s2b s3 s3b tired tiredIn tiredOut surge surgeB pauseT resume home gold red blue rec fell remain again share copied noShare shWin shLose err how hUp hRest hOut hAvoid hOrb hKey privacy adSet rvQ rvB rvGo rvN rvFail rvC getApp'.split(' ');
 const RAW = {
 ja: ['日本語', `鯉の華厳の滝登り
 滝の中には、*目に見えない上昇気流*があります。鯉が沈まなくなる場所を探し、そこで「上がる」。97メートル上の落ち口まで、何分何秒で行けるか。
@@ -61,7 +61,8 @@ ja: ['日本語', `鯉の華厳の滝登り
 広告を見て復活
 あきらめる
 広告を読み込めませんでした
-復活 {n}回`],
+復活 {n}回
+Android アプリ版を Google Play で入手`],
 en: ['English', `Koi to Dragon: Climb the Great Waterfall
 *Invisible updrafts* hide inside the waterfall. Find the spot where your koi stops sinking, then press Up. How fast can you reach the top, 97 metres above?
 Spring
@@ -121,7 +122,8 @@ Watch an ad to the end to restart from the highest updraft you reached
 Watch ad and revive
 Give up
 The ad could not be loaded
-Revives: {n}`],
+Revives: {n}
+Get the Android app on Google Play`],
 es: ['Español', `De carpa a dragón: sube la gran cascada
 En la cascada se esconden *corrientes ascendentes invisibles*. Busca el punto donde la carpa deja de hundirse y pulsa Subir. ¿Cuánto tardarás en llegar a la cima, a 97 metros?
 Primavera
@@ -181,7 +183,8 @@ Mira un anuncio completo para seguir desde la corriente más alta que alcanzaste
 Ver anuncio y revivir
 Rendirse
 No se pudo cargar el anuncio
-Reapariciones: {n}`],
+Reapariciones: {n}
+Descarga la app para Android en Google Play`],
 pt: ['Português', `De carpa a dragão: suba a grande cachoeira
 Há *correntes ascendentes invisíveis* na cachoeira. Encontre o ponto onde a carpa para de afundar e aperte Subir. Em quanto tempo você chega ao topo, 97 metros acima?
 Primavera
@@ -241,7 +244,8 @@ Veja um anúncio até o fim para continuar da corrente mais alta que você alcan
 Ver anúncio e reviver
 Desistir
 Não foi possível carregar o anúncio
-Retornos: {n}`],
+Retornos: {n}
+Baixe o app para Android no Google Play`],
 de: ['Deutsch', `Vom Koi zum Drachen: Den großen Wasserfall hinauf
 Im Wasserfall verbergen sich *unsichtbare Aufströmungen*. Finde die Stelle, an der dein Koi nicht mehr sinkt, und drücke Hoch. Wie schnell schaffst du die 97 Meter bis nach oben?
 Frühling
@@ -301,7 +305,8 @@ Sieh dir eine Werbung ganz an und starte in der höchsten erreichten Aufströmun
 Werbung ansehen
 Aufgeben
 Werbung konnte nicht geladen werden
-Fortsetzungen: {n}`],
+Fortsetzungen: {n}
+Hol dir die Android-App bei Google Play`],
 fr: ['Français', `De la carpe au dragon : remontez la grande cascade
 La cascade cache des *courants ascendants invisibles*. Trouvez l’endroit où la carpe cesse de couler, puis appuyez sur Monter. En combien de temps atteindrez-vous le sommet, 97 mètres plus haut ?
 Printemps
@@ -361,7 +366,8 @@ Regardez une pub en entier pour repartir du plus haut courant atteint
 Voir la pub et repartir
 Abandonner
 La pub n’a pas pu être chargée
-Reprises : {n}`],
+Reprises : {n}
+Télécharge l'appli Android sur Google Play`],
 it: ['Italiano', `Da carpa a drago: risali la grande cascata
 Nella cascata si nascondono *correnti ascensionali invisibili*. Trova il punto in cui la carpa smette di affondare e premi Su. In quanto tempo arriverai in cima, 97 metri più in alto?
 Primavera
@@ -421,7 +427,8 @@ Guarda un annuncio fino alla fine per ripartire dalla corrente più alta raggiun
 Guarda e riparti
 Rinuncia
 Impossibile caricare l’annuncio
-Riprese: {n}`],
+Riprese: {n}
+Scarica l'app Android su Google Play`],
 ko: ['한국어', `잉어, 폭포를 올라 용이 되다
 폭포 속에는 *보이지 않는 상승 기류*가 있습니다. 잉어가 가라앉지 않는 곳을 찾아 ‘위로’를 누르세요. 97미터 위 꼭대기까지 몇 분 몇 초 만에 오를 수 있을까요?
 신록
@@ -481,7 +488,8 @@ ko: ['한국어', `잉어, 폭포를 올라 용이 되다
 광고 보고 부활
 포기하기
 광고를 불러오지 못했습니다
-부활 {n}회`],
+부활 {n}회
+Google Play에서 Android 앱 받기`],
 'zh-Hant': ['繁體中文', `鯉魚躍瀑化龍
 瀑布中藏著*看不見的上升氣流*。找到鯉魚不再下沉的位置，再按「上升」。你能用幾分幾秒登上97公尺高的瀑頂?
 新綠
@@ -541,7 +549,8 @@ ko: ['한국어', `잉어, 폭포를 올라 용이 되다
 看廣告復活
 放棄
 無法載入廣告
-復活{n}次`],
+復活{n}次
+在 Google Play 下載 Android 版`],
 id: ['Bahasa Indonesia', `Dari Koi Menjadi Naga: Panjat Air Terjun Raksasa
 Ada *arus naik tak terlihat* di dalam air terjun. Temukan tempat ikan koi berhenti tenggelam, lalu tekan Naik. Secepat apa kamu mencapai puncak, 97 meter di atas?
 Musim semi
@@ -601,7 +610,8 @@ Tonton iklan sampai selesai untuk mulai lagi dari arus tertinggi yang kamu capai
 Tonton iklan dan bangkit
 Menyerah
 Iklan tidak dapat dimuat
-Bangkit: {n}`],
+Bangkit: {n}
+Unduh aplikasi Android di Google Play`],
 ru: ['Русский', `Из карпа в дракона: вверх по великому водопаду
 В водопаде скрыты *невидимые восходящие потоки*. Найдите место, где карп перестаёт тонуть, и жмите «Вверх». За сколько вы подниметесь на вершину, на 97 метров?
 Весна
@@ -661,7 +671,8 @@ ru: ['Русский', `Из карпа в дракона: вверх по ве�
 Смотреть и вернуться
 Сдаться
 Не удалось загрузить рекламу
-Возвращений: {n}`],
+Возвращений: {n}
+Скачай приложение для Android в Google Play`],
 vi: ['Tiếng Việt', `Cá chép vượt thác hóa rồng
 Trong thác có những *luồng nước nâng vô hình*. Hãy tìm nơi cá chép ngừng chìm rồi nhấn Lên. Bạn mất bao lâu để lên tới đỉnh, cao 97 mét?
 Mùa xuân
@@ -721,7 +732,8 @@ Xem hết quảng cáo để tiếp tục từ luồng nâng cao nhất bạn đ
 Xem quảng cáo để hồi sinh
 Bỏ cuộc
 Không tải được quảng cáo
-Hồi sinh: {n}`],
+Hồi sinh: {n}
+Tải ứng dụng Android trên Google Play`],
 tr: ['Türkçe', `Balıktan Ejderhaya: Dev Şelaleye Tırman
 Şelalenin içinde *görünmez yükselen akıntılar* var. Koinin batmadığı yeri bul ve Yukarı’ya bas. 97 metre yukarıdaki tepeye ne kadar sürede çıkarsın?
 İlkbahar
@@ -781,7 +793,8 @@ Ulaştığın en yüksek akıntıdan devam etmek için reklamı sonuna kadar izl
 Reklam izle ve canlan
 Vazgeç
 Reklam yüklenemedi
-Canlanma: {n}`],
+Canlanma: {n}
+Android uygulamasını Google Play'den indir`],
 th: ['ไทย', `ปลาคาร์ปปีนน้ำตกกลายเป็นมังกร
 ในน้ำตกมี*กระแสน้ำพุ่งขึ้นที่มองไม่เห็น* หาจุดที่ปลาคาร์ปหยุดจม แล้วกด “ขึ้น” คุณจะไปถึงยอดน้ำตกสูง 97 เมตรได้ในเวลาเท่าไร
 ใบไม้ผลิ
@@ -841,7 +854,8 @@ th: ['ไทย', `ปลาคาร์ปปีนน้ำตกกลาย�
 ดูโฆษณาแล้วกลับมา
 ยอมแพ้
 โหลดโฆษณาไม่สำเร็จ
-กลับมาเล่นต่อ {n} ครั้ง`],
+กลับมาเล่นต่อ {n} ครั้ง
+รับแอป Android บน Google Play`],
 ar: ['العربية', `من سمكة إلى تنين: تسلّق الشلال العظيم
 في الشلال *تيارات صاعدة غير مرئية*. ابحث عن الموضع الذي تتوقف فيه السمكة عن الغرق، ثم اضغط «صعود». كم ستستغرق لبلوغ القمة على ارتفاع 97 مترًا؟
 الربيع
@@ -901,7 +915,8 @@ ar: ['العربية', `من سمكة إلى تنين: تسلّق الشلال �
 شاهد الإعلان وعُد
 استسلام
 تعذّر تحميل الإعلان
-مرات العودة: {n}`],
+مرات العودة: {n}
+احصل على تطبيق Android من Google Play`],
 hi: ['हिन्दी', `मछली से ड्रैगन: विशाल झरने की चढ़ाई
 झरने में *अदृश्य ऊपर उठती धाराएँ* हैं। वह जगह खोजें जहाँ मछली डूबना बंद कर दे, फिर “ऊपर” दबाएँ। 97 मीटर ऊँची चोटी तक आप कितने समय में पहुँचेंगे?
 वसंत
@@ -961,7 +976,8 @@ hi: ['हिन्दी', `मछली से ड्रैगन: विशा
 विज्ञापन देखकर लौटें
 हार मानें
 विज्ञापन लोड नहीं हो सका
-वापसी: {n}`],
+वापसी: {n}
+Google Play से Android ऐप पाएँ`],
 bn: ['বাংলা', `মাছ থেকে ড্রাগন: বিশাল জলপ্রপাতে আরোহণ
 জলপ্রপাতে আছে *অদৃশ্য ঊর্ধ্বমুখী স্রোত*। যেখানে মাছ আর ডোবে না সেই জায়গা খুঁজে “উপরে” চাপুন। ৯৭ মিটার উঁচু চূড়ায় পৌঁছাতে কত সময় লাগবে?
 বসন্ত
@@ -1021,7 +1037,8 @@ bn: ['বাংলা', `মাছ থেকে ড্রাগন: বিশা
 বিজ্ঞাপন দেখে ফিরুন
 হাল ছাড়ুন
 বিজ্ঞাপন লোড হয়নি
-ফিরে আসা: {n}`],
+ফিরে আসা: {n}
+Google Play থেকে Android অ্যাপ নিন`],
 ur: ['اردو', `مچھلی سے ڈریگن: عظیم آبشار کی چڑھائی
 آبشار میں *نظر نہ آنے والی اوپر اٹھتی لہریں* ہیں۔ وہ جگہ ڈھونڈیں جہاں مچھلی ڈوبنا بند کر دے، پھر ”اوپر“ دبائیں۔ 97 میٹر اونچی چوٹی تک آپ کتنی دیر میں پہنچیں گے؟
 بہار
@@ -1081,7 +1098,8 @@ ur: ['اردو', `مچھلی سے ڈریگن: عظیم آبشار کی چڑھا�
 اشتہار دیکھ کر لوٹیں
 ہار مانیں
 اشتہار لوڈ نہیں ہو سکا
-واپسی: {n}`],
+واپسی: {n}
+Google Play سے Android ایپ حاصل کریں`],
 sw: ['Kiswahili', `Kutoka Samaki Hadi Joka: Panda Maporomoko Makubwa
 Ndani ya maporomoko kuna *mikondo ya kupanda isiyoonekana*. Tafuta mahali ambapo samaki haendelei kuzama, kisha bonyeza Juu. Utafika kileleni, mita 97 juu, kwa muda gani?
 Masika
@@ -1141,7 +1159,8 @@ Tazama tangazo hadi mwisho uanze tena kutoka mkondo wa juu zaidi uliofika
 Tazama tangazo urudi
 Kata tamaa
 Tangazo halikupakiwa
-Kurudi: {n}`],
+Kurudi: {n}
+Pata programu ya Android kwenye Google Play`],
 ta: ['தமிழ்', `மீன் டிராகனாகும் கதை: பேரருவியில் ஏறு
 அருவிக்குள் *கண்ணுக்குத் தெரியாத மேல்நோக்கு நீரோட்டங்கள்* உள்ளன. மீன் மூழ்காத இடத்தைக் கண்டுபிடித்து “மேலே” அழுத்துங்கள். 97 மீட்டர் உயர உச்சியை எவ்வளவு நேரத்தில் அடைவீர்கள்?
 வசந்தம்
@@ -1201,7 +1220,8 @@ ta: ['தமிழ்', `மீன் டிராகனாகும் கத�
 விளம்பரம் பார்த்துத் தொடர்
 கைவிடு
 விளம்பரத்தை ஏற்ற முடியவில்லை
-மீட்பு: {n}`],
+மீட்பு: {n}
+Google Play-இல் Android செயலியைப் பெறுங்கள்`],
 };
 const LANGS = {}; for (const k in RAW) { const l = RAW[k][1].split('\n'); if (l.length !== KEYS.length) throw new Error('i18n ' + k + ': ' + l.length + '/' + KEYS.length); LANGS[k] = { name: RAW[k][0] }; KEYS.forEach((q, i) => { LANGS[k][q] = l[i]; }); }
 const guess = list => { for (const l of list) { const b = l.toLowerCase().split('-')[0]; if (b === 'zh') return 'zh-Hant'; if (b === 'in') return 'id'; if (LANGS[b]) return b; } return 'en'; };
