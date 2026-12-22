@@ -19,7 +19,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function skilled(r) {
   let dir = 0, until = 0, rest = false;
   return G => {
-    if (G.t > until) { until = G.t + .13 + r() * .08;
+    if (G.t > until) { if (G.doomed) return {}; until = G.t + .13 + r() * .08;
       const cs = G.cur.filter(c => G.y + 1 >= c.y0 && G.y < c.y1), c = cs[cs.length - 1]; let gx = G.centerOf(c, G.y) + (r() - .5) * 1.4;
       const f = threat(G, 24); if (f) gx = f.x + (G.x >= f.x ? 1 : -1) * (f.hw + f.r + 1.8);
       if (G.surge && G.surge.lo < G.y + 45 && Math.abs(gx - G.surge.x) < 4.6) gx = G.surge.x + (G.surge.x > 0 ? -5 : 5);
@@ -29,5 +29,5 @@ function skilled(r) {
   };
 }
 const N = +process.argv[2] || 1000, tune = JSON.parse(process.argv[3] || '{}');
-const run = (name, mk) => { let w = 0, h = [], t = 0; for (let i = 0; i < N; i++) { const G = create(rng(i + 1), tune), b = mk(rng(i + 9999)); while (G.state === 'play' && G.t < 240) G.step(b(G), 1 / 60); if (G.state === 'win') { w++; t += G.t; } h.push(G.best / 3); } h.sort((a, b) => a - b); console.log(name.padEnd(14), 'クリア率', (w / N * 100).toFixed(1) + '%', '最高到達の中央値', h[N >> 1].toFixed(0) + 'm', w ? '平均タイム ' + (t / w).toFixed(0) + '秒' : ''); };
+const run = (name, mk) => { let w = 0, h = [], t = 0, lt = []; for (let i = 0; i < N; i++) { const G = create(rng(i + 1), tune), b = mk(rng(i + 9999)); while (G.state === 'play' && G.t < 240) G.step(b(G), 1 / 60); if (G.state === 'win') { w++; t += G.t; } else lt.push(G.t); h.push(G.best / 3); } h.sort((a, b) => a - b); console.log(name.padEnd(14), 'クリア率', (w / N * 100).toFixed(1) + '%', '最高到達の中央値', h[N >> 1].toFixed(0) + 'm', '失敗までの中央値 ' + (lt.sort((a, b) => a - b)[lt.length >> 1] || 0).toFixed(0) + '秒', w ? '平均タイム ' + (t / w).toFixed(0) + '秒' : ''); };
 run('初心者(下)', r => novice(r, 0)); run('初心者(中)', r => novice(r, .5)); run('初心者(上)', r => novice(r, 1)); run('熟練者', skilled);

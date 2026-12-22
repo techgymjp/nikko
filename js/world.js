@@ -28,9 +28,14 @@ const SEASONS = {
 };
 
 const COMMON = `
-uniform float uT; uniform vec3 uFogC; uniform float uFogD;
+uniform float uT,uF; uniform vec3 uFogC; uniform float uFogD;
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+#ifdef LITE
+/* スマホ:乱数を計算せず、あらかじめ作った 256×256 の乱数の絵を 1 回読むだけにする */
+uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
+#else
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+#endif
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
 vec3 fogIt(vec3 c,float d){float f=1.-exp(-uFogD*uFogD*d*d);return mix(c,uFogC,f);}
 `;
@@ -38,11 +43,13 @@ vec3 fogIt(vec3 c,float d){float f=1.-exp(-uFogD*uFogD*d*d);return mix(c,uFogC,f
 Object.assign(KG, { S, H, SEASONS, fallZ, fallHalf, clamp, lerp, smooth, rng, hash, noise });
 
 KG.createWorld = function (scene) {
-  const U = { uT: { value: 0 }, uFogC: { value: new T.Color() }, uFogD: { value: .00062 }, uTint: { value: new T.Color() },
+  const U = { uT: { value: 0 }, uF: { value: 0 }, /* uF=滝の流れの進み。落ちている間は遅くする */ uFogC: { value: new T.Color() }, uFogD: { value: .00062 }, uTint: { value: new T.Color() },
     uKoi: { value: new T.Vector3(0, -99, 0) }, uSurge: { value: new T.Vector4(0, 9999, 9999, 0) }, uIce: { value: 0 },
     uSkyA: { value: new T.Color() }, uSkyB: { value: new T.Color() }, uCloud: { value: .5 }, uDrift: { value: new T.Color() }, uSnow: { value: 0 } };
   scene.fog = new T.FogExp2('#ffffff', .00062);
-  const shader = (o) => new T.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, o.own || {}) }, { vertexShader: COMMON + o.v, fragmentShader: COMMON + o.f, transparent: !!o.transparent, depthWrite: o.depthWrite !== false, side: o.side || T.FrontSide, blending: o.blending || T.NormalBlending }));
+  if (KG.low) { const r = rng(9), d = new Uint8Array(65536 * 4).map(() => r() * 256), t = new T.DataTexture(d, 256, 256); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; U.uNz = { value: t }; }
+  const LITE = KG.low ? '#define LITE\n' : '';
+  const shader = (o) => new T.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, o.own || {}) }, { vertexShader: LITE + COMMON + o.v, fragmentShader: LITE + COMMON + o.f, transparent: !!o.transparent, depthWrite: o.depthWrite !== false, side: o.side || T.FrontSide, blending: o.blending || T.NormalBlending }));
   const END = `\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`;
 
   /* 光 */
@@ -127,7 +134,13 @@ KG.createWorld = function (scene) {
     v: `varying vec2 vU;varying vec3 vW;varying float vD;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}`,
     f: `uniform vec3 uTint,uKoi;uniform vec4 uSurge;uniform float uIce,uThin,uSeed,uVeil;varying vec2 vU;varying vec3 vW;varying float vD;
     /* 落ちる水の塊:下端が丸く、上へ尾を引く。二つの大きさを違う速さで重ねる */
-    float drop(vec2 p,float sp,float sd){p.y+=uT*sp;p.x+=(vn(vec2(p.x*.35+sd,p.y*.035))-.5)*2.6;float a=vn(p*vec2(.62,.1)+sd),b=vn(p*vec2(1.5,.21)+sd*2.),c=vn(p*vec2(3.7,.5)+sd*3.),d=vn(p*vec2(8.,1.3)+sd);return a*.38+b*.3+c*.2+d*.12;}
+    float drop(vec2 p,float sp,float sd){p.y+=uF*sp;p.x+=(vn(vec2(p.x*.35+sd,p.y*.035))-.5)*2.6;float a=vn(p*vec2(.62,.1)+sd),b=vn(p*vec2(1.5,.21)+sd*2.),c=vn(p*vec2(3.7,.5)+sd*3.);
+    #ifdef LITE
+    return a*.4+b*.33+c*.27;}
+    #else
+    float d=vn(p*vec2(8.,1.3)+sd);return a*.38+b*.3+c*.2+d*.12;}
+    #endif
+
     void main(){float x=vU.x*mix(12.,1.6,uThin)+uSeed,s=vU.y;float sp=mix(30.,17.,uThin)*(1.-uIce*uThin*.97);
       float d1=drop(vec2(x,s),sp,1.),d2=drop(vec2(x*1.3+5.,s),sp*1.42,4.),e1=drop(vec2(x+.22,s+.5),sp,1.);
       float dens=mix(d1,d2,.42),foam=smoothstep(.3,.66,dens);
@@ -135,7 +148,7 @@ KG.createWorld = function (scene) {
       float e=1.-abs(vU.x),lit=clamp(.62+(d1-e1)*3.4+(dens-.5)*.7,0.,1.3);
       vec3 shade=mix(uTint*vec3(.36,.42,.46),uTint*vec3(.86,.9,.93),foam);
       vec3 col=mix(shade,vec3(1.22,1.24,1.25),foam*lit*mix(.85,1.,uThin));
-      float bs=drop(vec2(x*1.2,s),52.,7.);col=mix(col,mix(vec3(.62,.55,.45),vec3(1.4),smoothstep(.3,.6,bs)),band*.94);
+      if(band>.01){float bs=drop(vec2(x*1.2,s),52.,7.);col=mix(col,mix(vec3(.62,.55,.45),vec3(1.4),smoothstep(.3,.6,bs)),band*.94);}
       vec2 k=vW.xy-uKoi.xy;float pool=(1.-uThin)*uKoi.z*exp(-pow(dot(k*vec2(1.,.6),k*vec2(1.,.6))*.075,1.6));float near=(1.-uThin)*uKoi.z;
       float wake=smoothstep(.8,0.,abs(abs(k.x)-(1.+max(0.,-k.y)*.2)))*smoothstep(-13.,-1.,k.y)*(1.-smoothstep(1.,3.,k.y));
       col=mix(col,vec3(1.3),wake*near*.75*smoothstep(.3,.6,d2));
@@ -144,7 +157,7 @@ KG.createWorld = function (scene) {
       if(uVeil>.5){al*=smoothstep(.5,.68,drop(vec2(x*1.1+20.,s),sp*1.25,9.))*.62;al*=1.-near*exp(-dot(k,k)*.09);}
       gl_FragColor=vec4(fogIt(col,vD),al);` + END });
   const fall = new T.Mesh(waterStrip(rows, 18), fallMat({ uThin: { value: 0 }, uSeed: { value: 0 }, uVeil: { value: 0 } })); fall.frustumCulled = false; fall.renderOrder = 1; scene.add(fall);
-  const veil = new T.Mesh(fall.geometry, fallMat({ uThin: { value: 0 }, uSeed: { value: 3 }, uVeil: { value: 1 } })); veil.position.z = .9; veil.scale.x = 1.05; veil.frustumCulled = false; veil.renderOrder = 2; scene.add(veil);
+  const veil = new T.Mesh(fall.geometry, fallMat({ uThin: { value: 0 }, uSeed: { value: 3 }, uVeil: { value: 1 } })); veil.position.z = .9; veil.scale.x = 1.05; veil.frustumCulled = false; veil.renderOrder = 2; if (!KG.low) scene.add(veil);
 
   /* 十二滝:岩の中ほどから湧き出す細い滝 */
   { const r = rng(12);
@@ -202,12 +215,14 @@ KG.createWorld = function (scene) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g; };
   const tr = rng(21), crown = []; for (let i = 0; i < 15; i++) { const y = 1 - 2 * (i + .5) / 15, a = i * 2.4, rr = Math.sqrt(1 - y * y), d = .62 + tr() * .22; crown.push({ x: Math.cos(a) * rr * d, y: 1.55 + y * .78, z: Math.sin(a) * rr * d, rx: -y * .9 + (tr() - .5) * .6, ry: Math.PI / 2 - a + (tr() - .5) * .8, rz: tr() * 6.3, w: .62 + tr() * .2, h: .62 + tr() * .2, cy: 1.5 }); }
   const leafG = cards(crown, 1.5), pineG = cards([0, 1, 2].map(i => ({ x: 0, y: 1.75, z: 0, rx: 0, ry: i * Math.PI / 3, rz: 0, w: .8, h: 1.75, cy: 1.2 })), 0);
-  const spots = [], pines = [], R = rng(77), dn = KG.low ? .45 : 1;
+  const spots = [], pines = [], R = rng(77), dn = KG.low ? .3 : 1;
   for (let i = 0; i < 2600 * dn; i++) { const c = Math.floor(R() * NX), k = Math.floor((.03 + R() * .72) * NP), n = (k * NX + c) * 3, p = platG.attributes.position.array; if (Math.abs(p[n]) < 18 || p[n + 1] < H + 1) continue; (R() < .2 ? pines : spots).push([p[n] + R() * 4, p[n + 1] - .5, p[n + 2] + R() * 5, 3.4 + R() * 3.6]); }
   for (let i = 0; i < 5600 * dn; i++) { const x = (R() - .5) * 640, z = -5 + R() * 500, y = floorY(x, z); if (y < 7 || Math.abs(x) > 325) continue; if (z < cliffZ(x, y) + 3 && Math.abs(x) < 178) continue; (R() < .17 ? pines : spots).push([x, y - .6, z, 3.4 + R() * 4]); }
   for (let i = 0; i < 2400 * dn; i++) { const sd = R() < .5 ? -1 : 1, x = sd * (178 + R() * R() * 520), z = 300 - R() * 480; (R() < .2 ? pines : spots).push([x, sideY(x, z) - 1, z, 4 + R() * 4.5]); }
   for (let i = 0; i < 1100 * dn; i++) { const c = Math.floor(R() * NX), j = Math.floor(Math.pow(R(), .8) * (NY - 6)) + 3, n = (j * NX + c) * 3, p = cliffG.attributes.position.array; if (Math.abs(p[n]) < 24) continue; if (fbm(p[n] * .05, p[n + 1] * .05) < .46) continue; spots.push([p[n], p[n + 1] - .8, p[n + 2] + .4, (.7 + R() * R() * 1.7)]); }
-  const inst = (g, list, mat) => { const m = new T.InstancedMesh(g, mat, list.length), o = new T.Object3D(); list.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, i * 2.4, 0); o.scale.set(s[3] * (.85 + hash(i, 7) * .5), s[3] * (.75 + hash(i, 1) * .55), s[3] * (.85 + hash(i, 9) * .5)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  const inst = (g, list, mat) => { const m = new T.InstancedMesh(g, mat, list.length), o = new T.Object3D(); list.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, i * 2.4, 0); o.scale.set(s[3] * (.85 + hash(i, 7) * .5), s[3] * (.75 + hash(i, 1) * .55), s[3] * (.85 + hash(i, 9) * .5)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = !KG.low; scene.add(m); return m; };
+  /* 登っている間は、カメラより手前(後ろ側)の木を描かない。奥の木から順に並べておき、数だけ減らす */
+  const near = l => { if (KG.low) l.sort((a, b) => a[2] - b[2]); const i = l.findIndex(s => s[2] > 40); return KG.low && i > 0 ? i : l.length; }, nLeaf = near(spots), nPine = near(pines);
   const leafMat = KG.foliageMat(KG.leafTex, U.uT), leaves = inst(leafG, spots, leafMat), pinesM = inst(pineG, pines, KG.foliageMat(KG.pineTex, U.uT));
 
   /* 川原の岩 */
@@ -228,21 +243,21 @@ KG.createWorld = function (scene) {
     g.position.set(74, 38, 132); g.rotation.y = .52; scene.add(g); }
 
   /* 滝壺のしぶき・霧 */
-  { const n = 230, a = new Float32Array(n * 3), s = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 3] = (R() - .5) * 56; a[i * 3 + 1] = R() * 5; a[i * 3 + 2] = 8 + R() * 28; s[i * 2] = R(); s[i * 2 + 1] = 16 + R() * 34; }
+  { const n = KG.low ? 80 : 230, a = new Float32Array(n * 3), s = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 3] = (R() - .5) * 56; a[i * 3 + 1] = R() * 5; a[i * 3 + 2] = 8 + R() * 28; s[i * 2] = R(); s[i * 2 + 1] = 16 + R() * 34; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); g.setAttribute('aS', new T.BufferAttribute(s, 2));
     const m = new T.Points(g, shader({ transparent: true, depthWrite: false, own: { uPx: KG.uPx = { value: 900 } },
-      v: `attribute vec2 aS;uniform float uPx;varying float vA;void main(){float l=fract(aS.x+uT*(.06+aS.x*.05));vec3 p=position;p.y+=l*(34.+aS.x*50.);p.x*=1.+l*.9;p.z+=l*26.;vec4 m=viewMatrix*vec4(p,1.);vA=sin(l*3.14159)*.17*smoothstep(8.,34.,-m.z);gl_PointSize=min(700.,aS.y*(1.+l)*uPx/-m.z);gl_Position=projectionMatrix*m;}`,
+      v: `attribute vec2 aS;uniform float uPx;varying float vA;void main(){float l=fract(aS.x+uT*(.06+aS.x*.05));vec3 p=position;p.y+=l*(34.+aS.x*50.);p.x*=1.+l*.9;p.z+=l*26.;vec4 m=viewMatrix*vec4(p,1.);vA=sin(l*3.14159)*.17*smoothstep(8.,34.,-m.z);gl_PointSize=min(${KG.low ? 320 : 700}.,aS.y*(1.+l)*uPx/-m.z);gl_Position=projectionMatrix*m;}`,
       f: `varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),1.5)*vA*smoothstep(.15,.7,fb(gl_PointCoord*3.+vec2(vA*9.,uT*.12)));gl_FragColor=vec4(mix(vec3(1.18),uFogC,.2),a);` + END }));
     m.frustumCulled = false; m.renderOrder = 5; scene.add(m); }
 
   /* 落ちる水滴の筋 + 季節の舞い物(どちらもカメラ周辺を循環) */
-  { const n = 460, a = new Float32Array(n * 6), e = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = (R() - .5) * 2, y = R() * 130, z = R() * R() * 4; for (const k of [0, 1]) { a.set([x, y, z], i * 6 + k * 3); e[i * 2 + k] = k; } }
+  { const n = KG.low ? 240 : 460, a = new Float32Array(n * 6), e = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = (R() - .5) * 2, y = R() * 130, z = R() * R() * 4; for (const k of [0, 1]) { a.set([x, y, z], i * 6 + k * 3); e[i * 2 + k] = k; } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); g.setAttribute('aE', new T.BufferAttribute(e, 1));
     const m = new T.LineSegments(g, shader({ transparent: true, depthWrite: false,
-      v: `attribute float aE;varying float vA;void main(){vec3 p=position;float v=30.+p.z*5.,b=cameraPosition.y-30.;float y=b+mod(p.y-uT*v-b,130.);float t=clamp(1.-y/${H.toFixed(1)},0.,1.);vA=(y>0.&&y<${(H - 2).toFixed(1)})?.55*(1.-aE):0.;gl_Position=projectionMatrix*viewMatrix*vec4(p.x*(11.+3.*t),y+aE*2.6,3.4+8.*sqrt(t)+p.z,1.);}`,
+      v: `attribute float aE;varying float vA;void main(){vec3 p=position;float v=30.+p.z*5.,b=cameraPosition.y-30.;float y=b+mod(p.y-uF*v-b,130.);float t=clamp(1.-y/${H.toFixed(1)},0.,1.);vA=(y>0.&&y<${(H - 2).toFixed(1)})?.55*(1.-aE):0.;gl_Position=projectionMatrix*viewMatrix*vec4(p.x*(11.+3.*t),y+aE*2.6,3.4+8.*sqrt(t)+p.z,1.);}`,
       f: `varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,vA);` + END }));
     m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
-    const k = 260, q = new Float32Array(k * 3); for (let i = 0; i < k * 3; i++) q[i] = R();
+    const k = KG.low ? 120 : 260, q = new Float32Array(k * 3); for (let i = 0; i < k * 3; i++) q[i] = R();
     const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(q, 3));
     const d = new T.Points(g2, shader({ transparent: true, depthWrite: false, own: { uPx: KG.uPx },
       v: `uniform float uPx,uSnow;varying float vR;void main(){vec3 s=vec3(90.,80.,70.),b=cameraPosition-s*.5;vec3 p=position*s;p.y-=uT*(3.+position.x*3.);p.x+=sin(uT*.8+position.z*30.)*5.;p.z+=cos(uT*.6+position.x*30.)*4.;p=b+mod(p-b,s);vR=uT*(1.+position.x*2.)+position.y*6.;vec4 m=viewMatrix*vec4(p,1.);gl_PointSize=-m.z<16.?0.:uPx*mix(.5,.34,uSnow)/-m.z;gl_Position=projectionMatrix*m;}`,
@@ -259,6 +274,7 @@ KG.createWorld = function (scene) {
   /* 季節の塗り替え */
   const c1 = new T.Color(), c2 = new T.Color(), c3 = new T.Color();
   function setSeason(id) {
+    leaves.count = spots.length; pinesM.count = pines.length;
     const s = SEASONS[id];
     U.uSkyA.value.set(s.sky[0]); U.uSkyB.value.set(s.sky[1]); U.uFogC.value.set(s.fog); scene.fog.color.set(s.fog); U.uTint.value.set(s.water); U.uCloud.value = s.cloud; U.uDrift.value.set(s.drift); U.uSnow.value = s.snow; KG.gRock.uSnowG.value = s.snow; leafMat.map = s.snow ? KG.twigTex : KG.leafTex; U.uIce.value = s.snow;
     sun.color.set(s.sun); sun.intensity = s.sunI; hemi.color.set(s.hemi[0]); hemi.groundColor.set(s.hemi[1]); hemi.intensity = s.hemi[2]; ice.visible = !!s.snow; birds.visible = !s.snow;
@@ -278,7 +294,7 @@ KG.createWorld = function (scene) {
     for (let i = 0; i < pinesM.count; i++) { c1.set(s.snow ? '#c3d2d6' : '#6f9a72').multiplyScalar(.8 + hash(i, 6) * .4); pinesM.setColorAt(i, c1); } pinesM.instanceColor.needsUpdate = true;
   }
 
-  return { U, setSeason, floorY, update(t, cam) {
+  return { U, setSeason, floorY, climbing(on) { leaves.count = on ? nLeaf : spots.length; pinesM.count = on ? nPine : pines.length; }, update(t, cam) {
     U.uT.value = t; sky.position.copy(cam.position);
     if (birds.visible) { for (let i = 0; i < 26; i++) { birdPos(i, t, bo.position); birdPos(i, t + .1, bn); bo.lookAt(bn); bo.scale.set(1, Math.sin(t * 13 + i * 2) * 3, 1); bo.updateMatrix(); birds.setMatrixAt(i, bo.matrix); } birds.instanceMatrix.needsUpdate = true; }
     KG.crowd.forEach((p, i) => { p.position.y += ((i % 2 ? 7 : 0) + 2 + Math.max(0, Math.sin(t * 5 + i * 1.9)) * (KG.cheer || .12) - p.position.y) * .5; });

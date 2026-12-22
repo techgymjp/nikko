@@ -10,9 +10,9 @@ const plugin = n => Ads.native && window.Capacitor.Plugins ? window.Capacitor.Pl
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nikko/', MAX_REVIVE = 3;
 let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
 if (gl) {
-gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = KG.low ? T.PCFShadowMap : T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .5, 6000), world = KG.createWorld(scene), koi = KG.createKoi(), dragon = KG.createDragon(); scene.add(koi, dragon);
-let px = Math.min(devicePixelRatio || 1, 2), season = store.get('season', 'autumn'); if (!KG.SEASONS[season]) season = 'autumn';
+let px = Math.min(devicePixelRatio || 1, KG.low ? 1.3 : 2), season = store.get('season', 'autumn'); if (!KG.SEASONS[season]) season = 'autumn';
 const size = () => { const w = innerWidth, h = innerHeight; gl.setPixelRatio(px); gl.setSize(w, h, false); cam.aspect = w / h; KG.portrait = w < h; KG.uPx.value = h * px * .95; };
 addEventListener('resize', size); size();
 
@@ -38,6 +38,26 @@ const NP = 420, sp = { p: new Float32Array(NP * 3), a: new Float32Array(NP * 2),
 sg.setAttribute('position', new T.BufferAttribute(sp.p, 3)); sg.setAttribute('aA', new T.BufferAttribute(sp.a, 2));
 const spray = new T.Points(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uPx: KG.uPx, map: { value: sprite } }, vertexShader: `attribute vec2 aA;uniform float uPx;varying float vA;void main(){vA=aA.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=aA.x*uPx/-m.z;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D map;varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,texture2D(map,gl_PointCoord).a*vA);}` })); spray.frustumCulled = false; spray.renderOrder = 4; scene.add(spray);
 const puff = (n, x, y, z, vx, vy, vz, s, sz) => { for (let k = 0; k < n; k++) { const i = sp.i = (sp.i + 1) % NP, r = () => (Math.random() - .5) * 2 * s; sp.p.set([x + r() * .06, y + r() * .06, z], i * 3); sp.v.set([vx + r(), vy + r(), vz + Math.random() * s], i * 3); sp.l[i] = 1; sp.a[i * 2] = sz * (.5 + Math.random()); } };
+/* 宝珠と湯波を取ったときの光:はじける粒、広がる輪、大きな輝き */
+const NB = 260, bp = new Float32Array(NB * 3).fill(-9999), bv = new Float32Array(NB * 3), bc = new Float32Array(NB * 3), bb = new Float32Array(NB * 3), bl = new Float32Array(NB), bg = new T.BufferGeometry(); let bi = 0;
+bg.setAttribute('position', new T.BufferAttribute(bp, 3)); bg.setAttribute('color', new T.BufferAttribute(bc, 3));
+const glow = o => Object.assign({ transparent: true, depthWrite: false, depthTest: false, fog: false, blending: T.AdditiveBlending }, o), sparks = new T.Points(bg, new T.PointsMaterial(glow({ size: 1.5, map: sprite, vertexColors: true }))); sparks.frustumCulled = false; sparks.renderOrder = 8; scene.add(sparks);
+const rings = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.82, 1, 56), new T.MeshBasicMaterial(glow({ side: T.DoubleSide }))); m.visible = false; m.renderOrder = 7; scene.add(m); return m; }), shine = new T.Sprite(new T.SpriteMaterial(glow({ map: sprite }))); shine.visible = false; shine.renderOrder = 7; scene.add(shine);
+let pickT = 9, pickP = new T.Vector3(), roll = 0;
+const pick3 = (kind, x, y, z, n) => {
+  const orb = kind === 'orb', cols = (orb ? ['#ffc02a', '#fff2b0', '#ff7a1c'] : ['#8dffb0', '#fffbd0', '#4fd8ff']).map(c => new T.Color(c)), cnt = calm ? 24 : orb ? 90 + n * 8 : 70; pickT = 0; pickP.set(x, y, z); if (orb && !calm) roll = 1;
+  for (let k = 0; k < cnt; k++) { const i = bi = (bi + 1) % NB, a = Math.random() * 6.283, s = (orb ? 9 : 7) + Math.random() * (orb ? 20 : 13), c = cols[k % 3]; bp.set([x, y, z], i * 3); bv.set([Math.cos(a) * s, Math.sin(a) * s + 5, Math.random() * 7], i * 3); bb.set([c.r, c.g, c.b], i * 3); bl[i] = .7 + Math.random() * .5; }
+  rings.forEach((r, i) => r.material.color.copy(cols[i])); shine.material.color.copy(cols[0]);
+};
+const glowStep = dt => {
+  for (let i = 0; i < NB; i++) { if (bl[i] <= 0) { bc[i * 3] = bc[i * 3 + 1] = bc[i * 3 + 2] = 0; continue; } bl[i] -= dt; const f = Math.exp(-dt * 2.4), k = Math.min(1, Math.max(0, bl[i]) * 2) * (.65 + Math.random() * .7); bv[i * 3] *= f; bv[i * 3 + 1] = bv[i * 3 + 1] * f - 9 * dt; for (let j = 0; j < 3; j++) { bp[i * 3 + j] += bv[i * 3 + j] * dt; bc[i * 3 + j] = bb[i * 3 + j] * k; } }
+  bg.attributes.position.needsUpdate = bg.attributes.color.needsUpdate = true; pickT += dt;
+  rings.forEach((r, i) => { const k = (pickT - i * .09) / .65; r.visible = k > 0 && k < 1; if (r.visible) { r.position.copy(pickP); r.quaternion.copy(cam.quaternion); r.scale.setScalar(1.5 + 10 * (1 - (1 - k) * (1 - k)) * (1 - i * .18)); r.material.opacity = (1 - k) * .95; } });
+  const k = pickT / .4; shine.visible = k < 1; if (shine.visible) { shine.position.copy(pickP); shine.scale.setScalar(7 + k * 12); shine.material.opacity = (1 - k) * .9; } roll = Math.max(0, roll - dt / .65);
+};
+const again = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+const pop = (text, kind) => { const e = $('pop'); e.textContent = text; e.className = kind; again(e, 'on'); again($(kind === 'orb' ? 'orbs' : 'st').parentNode, 'got'); };
+let sinkV = 0; /* 0=浮いている・登っている 1=はっきり落ちている */
 const sprayStep = dt => { for (let i = 0; i < NP; i++) { if (sp.l[i] <= 0) { sp.a[i * 2 + 1] = 0; continue; } sp.l[i] -= dt * 1.5; sp.v[i * 3 + 1] -= 32 * dt; for (let k = 0; k < 3; k++) sp.p[i * 3 + k] += sp.v[i * 3 + k] * dt; sp.a[i * 2 + 1] = Math.max(0, sp.l[i]) * .75; } sg.attributes.position.needsUpdate = sg.attributes.aA.needsUpdate = true; };
 
 /* 入力:左・右・上がる の3つだけ */
@@ -78,7 +98,9 @@ $('howB').onclick = () => { screen('how'); $('how').scrollTop = 0; };
 /* 開始・再開・もう一度・トップへ戻る の前に全画面広告(アプリのみ。Web 版はすぐ進む) */
 let busy = false;
 const viaAd = fn => () => { if (!Ads.available) return fn(); if (busy) return; busy = true; KG.audio.start(); Ads.showInterstitial().catch(() => {}).then(() => { busy = false; fn(); }); };
-const goBegin = viaAd(begin), goHome = viaAd(home), goResume = viaAd(resume);
+/* 音が全部できてから始める。ふつうはページを開いている間に終わっている */
+const adBegin = viaAd(begin), goBegin = () => { if (busy) return; KG.audio.start(); if (KG.audio.loaded) return adBegin(); busy = true; document.body.classList.add('wait'); KG.audio.ready.then(() => { busy = false; KG.audio.loaded = true; document.body.classList.remove('wait'); adBegin(); }); };
+const goHome = viaAd(home), goResume = viaAd(resume);
 for (const id of ['start', 'howGo', 'again']) $(id).onclick = goBegin;
 $('pauseB').onclick = pause; $('resume').onclick = goResume; document.querySelectorAll('.home').forEach(b => b.onclick = goHome);
 
@@ -129,8 +151,8 @@ function finish(win) {
   }
 }
 function hud() {
-  $('time').textContent = fmt(G.t); $('orbs').textContent = G.orbs; $('st').style.width = G.st + '%'; const c = $('hud').classList; c.toggle('low', G.st < 28); c.toggle('tired', G.tired);
-  $('alt').textContent = Math.floor(metres(G.y)) + 'm'; $('altK').style.bottom = $('alt').style.bottom = clamp(G.y / H, 0, 1) * 100 + '%';
+  $('time').textContent = fmt(G.t); $('orbs').textContent = G.orbs; $('st').style.width = G.st + '%'; const c = $('hud').classList; c.toggle('low', G.st < 28); c.toggle('tired', G.tired); const s = G.state === 'play' && sinkV > .35, u = G.state === 'play' && G.vy > 1.5; c.toggle('sink', s);
+  $('alt').textContent = (s ? '▼ ' : u ? '▲ ' : '') + Math.floor(metres(G.y)) + 'm'; $('altK').style.bottom = $('alt').style.bottom = clamp(G.y / H, 0, 1) * 100 + '%';
 }
 function sync(dt) {
   const seen = new Set();
@@ -158,21 +180,24 @@ function frame(dt) {
   } else if (mode === 'play') {
     acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 6) { G.step(inp, 1 / 60); acc -= 1 / 60; } if (n >= 6) acc = 0;
     for (const e of G.ev.splice(0)) { const z = fallZ(G.y) + 2;
-      if (e === 'hit') { KG.audio.hit(); shake = calm ? 0 : 1; puff(36, G.x, G.y + 1, z, 0, 9, 7, 13, 1.1); } else if (e === 'orb') { KG.audio.orb(G.orbs); puff(14, G.x, G.y + 2, z, 0, 8, 4, 8, .7); } else if (e === 'food') { KG.audio.food(); puff(10, G.x, G.y + 2, z, 0, 8, 4, 6, .7); }
+      if (e === 'hit') { KG.audio.hit(); shake = calm ? 0 : 1; puff(36, G.x, G.y + 1, z, 0, 9, 7, 13, 1.1); } else if (e === 'orb') { KG.audio.orb(G.orbs); pick3('orb', G.got.x, G.got.y, z + 1.5, G.orbs); pop(G.got.m + 'm', 'orb'); puff(26, G.x, G.y + 2, z, 0, 10, 5, 12, .9); if (!calm) { fl.style.opacity = .3; shake = .35; } } else if (e === 'food') { KG.audio.food(); pick3('food', G.got.x, G.got.y, z + 1.5, 0); pop(tr('stamina') + ' +' + KGSim.TUNE.food, 'food'); puff(20, G.x, G.y + 2, z, 0, 9, 5, 10, .8); }
+      else if (e === 'doom') { KG.audio.doom(); shake = calm ? 0 : .8; puff(50, G.x, G.y, z, 0, 14, 6, 12, 1.2); }
       else if (e === 'tired') { say(tr('tired'), tr(G.lift >= 1 ? 'tiredIn' : 'tiredOut'), 2.4); KG.audio.surge(); } else if (e === 'surge') { say(tr('surge'), tr('surgeB'), 2.2); KG.audio.surge(); } }
     const m = metres(G.y); for (let i = STAGES.length - 1; i > stage; i--) if (m >= STAGES[i]) { stage = i; say(tr('s' + i), tr('s' + i + 'b'), 3.4); break; }
     if (G.lift < .3 && !G.tired) { hintT += dt; } else hintT = 0;
+    const dn = clamp((-G.vy - 2.2) / 5, 0, 1); sinkV += (dn - sinkV) * Math.min(1, dt * 6);
     const p = koi.position, wild = G.stun > 0 || G.tired && G.lift < 1; const inC = G.lift >= 1;
     fallSpin += ((G.tired && !inC ? 1 : 0) - fallSpin) * Math.min(1, dt * 2.5);
     /* 気流の外では流れに押されて体が小刻みに揺れ、中では静かに漂う。これが見えない気流の手がかり */
     const jit = inC || calm ? 0 : .13 * (1 - G.lift); p.set(G.x + Math.sin(t * 41) * jit, G.y + Math.sin(t * 2.1) * .22 * (inC ? 1 : 0), fallZ(G.y) + 1.4 + fallSpin * 2 + (inC ? Math.sin(t * 1.6) * .15 : 0));
-    koi.rotation.set(-.12 + clamp(G.vy, -20, 16) * .008 - fallSpin * .5, clamp(G.vx, -12, 12) * .045 + (G.stun ? Math.sin(t * 28) * .5 : 0) + fallSpin * Math.sin(t * 5) * .9, -clamp(G.vx, -12, 12) * .042 + fallSpin * Math.sin(t * 3.1) * 1.1 + Math.sin(t * 1.3) * .05 + Math.sin(t * 33) * jit * .5);
+    koi.rotation.set(-.12 + clamp(G.vy, -20, 16) * .008 - fallSpin * .5 - sinkV * .4, clamp(G.vx, -12, 12) * .045 + (G.stun ? Math.sin(t * 28) * .5 : 0) + fallSpin * Math.sin(t * 5) * .9 + (roll > 0 ? (1 - roll) * (1 - roll) * (3 - 2 * (1 - roll)) * 6.283 : 0), -clamp(G.vx, -12, 12) * .042 + fallSpin * Math.sin(t * 3.1) * 1.1 + Math.sin(t * 1.3) * .05 + Math.sin(t * 33) * jit * .5 + sinkV * Math.sin(t * 6) * .32);
+    if (sinkV > .25 && Math.random() < dt * 60 * sinkV) puff(2, G.x + (Math.random() - .5) * 13, G.y - 9 + Math.random() * 12, p.z + 1, 0, 26, 3, 3, .55);
     koi.swim(dt, { effort: G.up ? .45 + .55 * Math.min(1, G.hold / 2) : inC ? 0 : G.tired ? 0 : .2, tired: G.tired, turn: clamp(G.vx / 11, -1, 1), thrash: wild ? .5 : 0 });
     koi.children[0].material.emissiveIntensity = G.inv > 0 && Math.sin(t * 34) > 0 ? .75 : .16;
     if (Math.random() < dt * (inC && !G.up ? 7 : 34)) puff(1 + (G.up ? 2 : 0), G.x + (Math.random() - .5) * 1.4, G.y + (Math.random() < .5 ? 2.2 : -2.6), p.z, G.vx * .3, 4, 5, 5, .45);
     const S = world.U.uSurge.value; if (G.surge) { S.set(G.surge.x, G.surge.lo, G.surge.hi, 1); if (G.surge.lo < G.y + 60 && G.surge.lo > G.y - 25) puff(3, G.surge.x + (Math.random() - .5) * 6, G.surge.lo + 2, fallZ(G.surge.lo) + 2, 0, -12, 6, 9, 2); } else S.w = 0;
-    world.U.uKoi.value.set(p.x, p.y, inC ? .75 : 1); KG.birdY = G.y + 12; KG.audio.height(G.y / H); sync(dt); hud();
-    camPlay(G.x, G.y); blend = 1 - Math.exp(-dt * 7); f += G.up ? Math.min(1, G.hold / 2) * 7 : 0;
+    world.U.uKoi.value.set(p.x, p.y, inC ? .75 : 1); KG.birdY = G.y + 12; KG.audio.height(G.y / H, sinkV); sync(dt); hud();
+    camPlay(G.x, G.y); aim.y += sinkV * 2.5; f += sinkV * 9; blend = 1 - Math.exp(-dt * lerp(7, 5, sinkV)); f += G.up ? Math.min(1, G.hold / 2) * 7 : 0;
     if (G.state !== 'play') finish(G.state === 'win');
   } else if (mode === 'lose') { koi.position.y = -3 * Math.min(1, mt * 2); koi.visible = mt < .5; world.U.uKoi.value.z = 0; pos.set(G.x * .4, 9, 62); aim.set(0, 26, 0); blend = 1 - Math.exp(-dt * 2.2); if (mt > (Ads.rewardable ? 2 : 1.5) && document.body.dataset.screen === 'play') { if (Ads.rewardable && G.revives < MAX_REVIVE && G.safe > 30) askRevive(); else giveUp(); }
     if (offer > 0 && !busy) { offer -= dt; $('rvBar').style.width = Math.max(0, offer / 9 * 100) + '%'; if (offer <= 0) giveUp(); } }
@@ -183,14 +208,15 @@ function frame(dt) {
   }
   cam.position.lerp(pos, blend); look.lerp(aim, blend); fov += (f - fov) * Math.min(1, dt * 4); if (mode === 'intro') fov = f; if (cam.fov !== fov) { cam.fov = fov; } cam.updateProjectionMatrix();
   shake = Math.max(0, shake - dt * 2.6); cam.lookAt(look.x + Math.sin(t * 61) * shake * .7, look.y + Math.sin(t * 53) * shake * .7, look.z);
-  sprayStep(dt); world.update(t, cam); 
+  if (mode !== 'play') sinkV *= Math.exp(-dt * 6); world.U.uF.value += dt * lerp(1, .08, sinkV);
+  sprayStep(dt); glowStep(dt); world.climbing(mode === 'play'); world.update(t, cam); 
   if (KG.skip) return; // @web-only
   gl.render(scene, cam);
 }
 let last = performance.now(), acc = 0, slow = 0;
 const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.body.dataset.screen === 'pause') return; 
   if (KG.manual) return; // @web-only
-  slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > 50 && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
+  slow += raw > .026 && raw < .3 ? 1 : slow > 0 ? -1 : 0; if (slow > (KG.low ? 24 : 50) && px > .8) { px = Math.max(.8, px * .8); slow = 0; size(); } frame(Math.min(.05, Math.max(.001, raw))); };
 KG.gl = gl; KG.frame = frame; // @web-only
  setLang(store.get('lang', null) || KGI18n.guess(navigator.languages || [navigator.language || 'en'])); pick(season); camTitle(); cam.position.copy(pos); look.copy(aim); screen('title');
 $('ver').textContent = window.APP_VERSION || ''; $('adSet').onclick = () => Ads.showPrivacyOptions(); Ads.initDone.then(() => { $('adSet').hidden = !Ads.privacyOptionsRequired; });

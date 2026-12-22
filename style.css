@@ -74,3 +74,13 @@ body[data-end] .pad, body[data-end] #bU, body[data-end] #pauseB { display: none;
 .menu { margin-bottom: var(--banner-h, 0px); } .sheet { padding-bottom: calc(28px + var(--banner-h, 0px)); } #how { bottom: 0; }
 .card > div { margin-top: calc(var(--banner-h, 0px) / -2); max-height: calc(94vh - var(--banner-h, 0px)); } body[data-win] #result > div { margin: 0 0 var(--banner-h, 0px); }
 :lang(ko) { word-break: keep-all; } /* 韓国語は単語の途中で折り返さない */
+
+/* 落ちているとき:高さが赤い▼になり、画面のふちが赤くなる */
+#hud::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; box-shadow: inset 0 0 110px 18px #d8200fcc; } body[data-screen=play] #hud.sink::before { opacity: 1; }
+.sink #alt { color: #fff; background: #d8200f; border-radius: 6px; padding: 5px 7px; font-weight: 700; }
+/* 宝珠・湯波を取ったとき */
+#pop { position: fixed; left: 50%; top: 40%; z-index: 3; pointer-events: none; opacity: 0; white-space: nowrap; font-weight: 700; font-size: clamp(30px, 9vw, 54px); line-height: 1.3; transform: translate(-50%, 0); text-shadow: 0 0 5px #6b3200, 0 3px 14px #6b3200; color: #ffe27a; } #pop.food { color: #d3ffdf; font-size: clamp(22px, 6.4vw, 38px); text-shadow: 0 0 5px #0a4a3a, 0 3px 12px #0a4a3a; }
+#pop.orb { font-size: clamp(44px, 14vw, 84px); } #pop.on { animation: pop 1.1s ease-out both; } .got { animation: got .5s ease-out; transform-origin: left center; } body:not([data-screen=play]) #pop { display: none; }
+@keyframes pop { 0% { opacity: 0; transform: translate(-50%, 40px) scale(.4); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.18); } 32% { transform: translate(-50%, 0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60px) scale(1); } } @keyframes got { 30% { transform: scale(1.35); filter: brightness(1.5); } }
+body.wait #start, body.wait #howGo { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .got { animation: none; } }

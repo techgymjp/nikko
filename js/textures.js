@@ -31,7 +31,7 @@ KG.rockMat = (o = {}) => {
     s.fragmentShader = `varying vec3 vRP,vRN;uniform sampler2D uRock;uniform float uSnowG;${obj ? 'uniform mat3 normalMatrix;' : ''}
       vec3 rTri(vec3 p,vec3 n,vec3 w,out float h){vec3 a=texture2D(uRock,p.zy).xyz,b=texture2D(uRock,p.xz).xyz,c=texture2D(uRock,p.xy).xyz;h=a.z*w.x+b.z*w.y+c.z*w.z;a.xy=a.xy*2.-1.;b.xy=b.xy*2.-1.;c.xy=c.xy*2.-1.;return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z;}
       ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 rn=normalize(vRN),rw=pow(abs(rn),vec3(4.));rw/=rw.x+rw.y+rw.z;float h1,h2;vec3 d1=rTri(vRP/${S},rn,rw,h1),d2=rTri(vRP/${S}*4.3+.37,rn,rw,h2);
+      vec3 rn=normalize(vRN),rw=pow(abs(rn),vec3(4.));rw/=rw.x+rw.y+rw.z;float h1,h2;vec3 d1=rTri(vRP/${S}${KG.low ? '*1.7' : ''},rn,rw,h1),d2=${KG.low ? 'd1*.35;h2=h1;' : `rTri(vRP/${S}*4.3+.37,rn,rw,h2);`}
       vec3 rNw=normalize(rn+d1*${(o.bump || 1).toFixed(2)}+d2*${((o.bump || 1) * .75).toFixed(2)});float rh=h1*.6+h2*.4;float rWet=0.;
       diffuseColor.rgb*=.38+1.2*rh;
       ${wet ? `float st=texture2D(uRock,vec2(vRP.x*.021,vRP.y*.0017)).z;diffuseColor.rgb*=mix(1.,smoothstep(.2,.62,st)*.75+.38,smoothstep(.75,.2,abs(rn.y)));
