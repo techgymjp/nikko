@@ -5,7 +5,7 @@ const Ads = (() => {
     // Google 公式のテスト用広告ユニット
     test: { banner: 'ca-app-pub-3940256099942544/9214589741', interstitial: 'ca-app-pub-3940256099942544/1033173712', rewarded: 'ca-app-pub-3940256099942544/5224354917' },
     // 本番の広告ユニット。AdMob で作った ID をここに入れる。空の種類は本番ビルドで出さない
-    production: { banner: 'ca-app-pub-6411535997477460/1428627421', interstitial: '', rewarded: '' },
+    production: { banner: 'ca-app-pub-6411535997477460/1428627421', interstitial: 'ca-app-pub-6411535997477460/6489382413', rewarded: '' },
   };
   const RETRY_MS = 20000;
   const cap = window.Capacitor, native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
