@@ -60,8 +60,9 @@
 次の Secrets を登録すると、署名済みの .aab(Actions の成果物 `koi-kegon-release-aab`)も作ります: `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`
 
 - `scripts/fonts.sh` 同梱フォントを文言に合わせて作り直す
-- `scripts/icon.js` → `scripts/icons.py` アイコンと起動画面、`scripts/store.js` ストア用画像
-- ストアの文章は `docs/store/listing.md`
+- `scripts/icon.js` → `scripts/icons.py` アイコンと起動画面、`scripts/store.js` ストア用画像(20言語)
+- ストアの文章は `docs/store/listings/source.json` を直して `node scripts/listings.js`(`listings.json` と `docs/store/release-notes.json` ができる)
+- Google Play への登録と申請は techgymjp/play-publisher の Actions で行う(`app` は `nikko`)
 
 ## ライセンス
 

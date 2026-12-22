@@ -15,4 +15,4 @@ for d, (w, h) in dict(ldpi=(240, 320), mdpi=(320, 480), hdpi=(480, 800), xhdpi=(
     p = f'{res}drawable-port-{d}/'; os.makedirs(p, exist_ok=True); s = h; im = sp.resize((s, s), Image.LANCZOS); x = (s - w) // 2
     im.crop((x, 0, x + w, h)).convert('RGB').save(p + 'splash.png')
 sp.resize((960, 960), Image.LANCZOS).crop((240, 0, 720, 960)).convert('RGB').save(res + 'drawable/splash.png')
-os.makedirs('docs/store', exist_ok=True); only.convert('RGB').resize((512, 512), Image.LANCZOS).save('docs/store/icon-512.png')
+os.makedirs('docs/store/play', exist_ok=True); only.convert('RGB').resize((512, 512), Image.LANCZOS).save('docs/store/play/icon-512.png')

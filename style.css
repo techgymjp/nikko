@@ -35,7 +35,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .track { position: absolute; right: 6px; top: 0; bottom: 0; width: 8px; background: linear-gradient(#fff, #ffffff70); border-radius: 4px; box-shadow: 0 0 0 1px #0c253080; }
 .mark { position: absolute; right: -4px; width: 16px; height: 16px; margin-bottom: -8px; border-radius: 50%; background: var(--shu); border: 2px solid #fff; bottom: 0; } .bestm { background: none; border: 0; height: 2px; border-radius: 0; background: var(--shu); margin: 0; }
 #alt { position: absolute; right: 26px; bottom: 0; font-size: 22px; line-height: 1; transform: translateY(50%); font-variant-numeric: tabular-nums; }
-#say { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); width: min(560px, 74vw); text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 1px 10px #0b2029, 0 0 3px #0b2029; } #say.on { opacity: 1; }
+#say { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); width: min(560px, 100vw - 164px); text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 1px 10px #0b2029, 0 0 3px #0b2029; } #say.on { opacity: 1; }
 #say b { display: block; font: 400 clamp(28px, 5.5vh, 46px)/1.3 "Yuji Boku", serif; }
 .sys { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 6px; } .sys button { min-height: 44px; padding: 0 12px; background: #0c2530a0; border-radius: 6px; font-size: 14px; }
 .pad { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px)); display: flex; gap: 12px; }
@@ -73,3 +73,4 @@ body[data-end] .pad, body[data-end] #bU, body[data-end] #pauseB { display: none;
 .sheet .foot { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; justify-content: center; font-size: 14px; margin: 18px 0 0; color: #4a5a61; } .foot a, .sheet .foot button { color: var(--water); font: inherit; background: none; width: auto; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; } .sheet .foot [hidden] { display: none; }
 .menu { margin-bottom: var(--banner-h, 0px); } .sheet { padding-bottom: calc(28px + var(--banner-h, 0px)); } #how { bottom: 0; }
 .card > div { margin-top: calc(var(--banner-h, 0px) / -2); max-height: calc(94vh - var(--banner-h, 0px)); } body[data-win] #result > div { margin: 0 0 var(--banner-h, 0px); }
+:lang(ko) { word-break: keep-all; } /* 韓国語は単語の途中で折り返さない */
