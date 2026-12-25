@@ -26,7 +26,7 @@
 - `js/i18n.js` 20言語の文言
 - `tools/balance.js` 難易度の目安を測るボット(`node tools/balance.js 300`)
 
-シェアには Web 版の URL(https://techgymjp.github.io/nikko/)と `#techgym` が付きます(Web・アプリ共通、`js/game.js` の `SHARE_URL`)。
+シェアには Web 版の URL(https://techgymjp.github.io/nikko/)と `#techgym` が付きます(Web・アプリ共通、`js/game.js` の `SHARE_URL`)。SNS のカード画像は `docs/og.jpg` で、`node scripts/og.js` で作り直せます。
 
 自己ベストは遊んだ端末のブラウザに保存されます。中禅寺湖と男体山の位置は、見栄えのため実際より近づけています。
 
