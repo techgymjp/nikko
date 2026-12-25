@@ -1,6 +1,6 @@
 {
   "name": "koi-kegon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "鯉の華厳の滝登り 3D ゲーム(Web / Android)",
   "scripts": {
