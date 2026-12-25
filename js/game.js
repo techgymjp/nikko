@@ -7,7 +7,7 @@ const metres = y => clamp(y / 3, 0, 97);
 const BANNER = ['title', 'how', 'pause', 'result']; // バナー広告を出す画面(プレイ中は出さない)
 const screen = s => { document.body.dataset.screen = s; Ads.setBanner(BANNER.includes(s)); };
 const plugin = n => Ads.native && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null;
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nikko/', MAX_REVIVE = 3;
+const SHARE_URL = 'https://techgymjp.github.io/nikko/', MAX_REVIVE = 3;
 let gl; try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { screen('err'); KGI18n.lang = KGI18n.guess(navigator.languages || ['en']); document.querySelectorAll('[data-t=err]').forEach(x => { x.textContent = tr('err'); }); }
 if (gl) {
 gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = KG.low ? T.PCFShadowMap : T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -97,7 +97,7 @@ const begin = () => {
   mode = 'intro'; mt = 0; stage = -1; fallSpin = 0; hintT = 0; surface(); dragon.visible = false; koi.visible = true; koi.scale.setScalar(1); KG.cheer = .12; delete document.body.dataset.win; $('altB').style.bottom = bestY / H * 100 + '%'; screen('play'); document.activeElement && document.activeElement.blur(); from.copy(cam.position); fromL.copy(look); hud();
 };
 /* シェア:端末の共有メニュー、なければ文面をコピー */
-let shareText = ''; const TAGS = ' #KegonFalls #華厳の滝 #日光';
+let shareText = ''; const TAGS = ' #KegonFalls #華厳の滝 #日光 #techgym';
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* 下で表示 */ } a.remove(); return ok; } };
 $('share').onclick = async () => {
   const S = plugin('Share'); if (S) { try { await S.share({ title: tr('title'), text: shareText, url: SHARE_URL, dialogTitle: tr('share') }); } catch (e) { /* 取り消し */ } return; }
