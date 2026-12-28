@@ -1,6 +1,7 @@
-## アイコン（2026-12-23 に刷新済み）
-- アプリとストアのアイコンは、小さくても見やすい新しい絵に変えた。前の絵に戻さない。
+## アイコン(2026-12-28 に差し替え。金色の月と写実的な鯉)
+- 太い線のイラスト調のアイコン(2026-12-23 の絵)には戻さない。その絵の版の更新が、Google Play で「ターゲット ユーザーが正確ではない」として否認された(申告は 13 歳以上)。アイコンが子ども向けに見えたためと推測し、ユーザーがこの絵を選んで差し替えた。
+- アイコン・スクリーンショット・説明文は、13 歳以上向けに見えるものにする。幼児向けに見える太い輪郭や、明るい単色の塗りは避ける。
 - 作業を始める前に、既定ブランチの最新の状態を取り込む。古いブランチのアイコン画像で上書きしない。
-- アイコンの元画像：このリポジトリでは `docs/store/play/icon-512.png`、`assets/icon-only.png`、`assets/icon-background.png`、`android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png`（ストア用 512×512 と、アダプティブアイコンの背景用の1枚絵。前景 ic_launcher_foreground は透明、monochrome は使わない）。原本は techgymjp/play-publisher の `store/icons-20261223/store/nikko.png`（512×512）と `store/icons-20261223/app/nikko.png`（432×432、背景用）。アイコンやストア用の画像を作り直すときは、必ずこの元画像を使う。
-- 前のアイコンの控えは、techgymjp/play-publisher の `store/icons-backup/`（ブランチ `claude/magical-albattani-2b4u6f`。main には未反映）にある。
-- `scripts/icon.js`、`scripts/icons.py` は前の絵を描いてアイコン画像を書き出すスクリプト。実行するとアイコンが前の絵に戻るので、アイコン作りには使わない（新しい絵に合わせて直すまで）。
+- 元画像は `scripts/icon.js` が `assets/icon-only.png` と `assets/icon-background.png` に書き出し、`scripts/icons.py` が Android 用とストア用(`docs/store/play/icon-512.png`)を作る。アダプティブアイコンは背景に 1 枚絵を置き、前景 `icon-foreground.png` は透明のまま、monochrome は使わない。
+- techgymjp/play-publisher の `store/icons-20261223/` にある nikko.png は否認された版の絵なので使わない。
+- `scripts/store.js` のフィーチャーグラフィックは、昔のアイコンの背景と前景を重ねて作る仕組みのまま。いま実行すると絵が崩れるので、`docs/store/play/*/feature-graphic.png` は今あるものを使う。
